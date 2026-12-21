@@ -1,0 +1,65 @@
+{
+  "entry": "Magnum-PSI.html",
+  "localFile": true,
+  "ready": "window.__app && window.__app.ready()",
+  "scenarios": [
+    {
+      "name": "model",
+      "w": 1440,
+      "h": 900,
+      "reduced": true,
+      "steps": [
+        {
+          "js": ";while(!__app.still())await new Promise(r=>requestAnimationFrame(r));await document.fonts.ready; await new Promise(r=>requestAnimationFrame(r))"
+        },
+        {
+          "shot": "assembled"
+        },
+        {
+          "js": "__app.setMode('cut');while(!__app.still())await new Promise(r=>requestAnimationFrame(r));await document.fonts.ready; await new Promise(r=>requestAnimationFrame(r))"
+        },
+        {
+          "shot": "cutaway"
+        },
+        {
+          "js": "__app.beamView();while(!__app.still())await new Promise(r=>requestAnimationFrame(r));await document.fonts.ready; await new Promise(r=>requestAnimationFrame(r))"
+        },
+        {
+          "shot": "beam"
+        },
+        {
+          "js": "__app.select('target');while(!__app.still())await new Promise(r=>requestAnimationFrame(r));await document.fonts.ready; await new Promise(r=>requestAnimationFrame(r))"
+        },
+        {
+          "shot": "selected"
+        },
+        {
+          "js": "__app.endInspect();__app.select(null);__app.setMode('full');document.getElementById('bHome').click();__app.inspect('coils',__app.piecesOf.get('coils')[2]);__app.setGhost(false);__app.keep('Winding pack');while(!__app.still())await new Promise(r=>requestAnimationFrame(r));await document.fonts.ready; await new Promise(r=>requestAnimationFrame(r))"
+        },
+        {
+          "shot": "isolated"
+        }
+      ]
+    },
+    {
+      "name": "joint",
+      "w": 1440,
+      "h": 900,
+      "reduced": true,
+      "steps": [
+        {
+          "js": "__app.inspect('ports',__app.piecesOf.get('ports')[3]);__app.setGhost(false);__app.setApart(true);__app.setStep(3);__app.keep('12 bolts');while(!__app.still())await new Promise(r=>requestAnimationFrame(r));await document.fonts.ready; await new Promise(r=>requestAnimationFrame(r))"
+        },
+        {
+          "shot": "window"
+        },
+        {
+          "js": "__app.setStep(null);__app.keep('Gasket');while(!__app.still())await new Promise(r=>requestAnimationFrame(r));await document.fonts.ready; await new Promise(r=>requestAnimationFrame(r))"
+        },
+        {
+          "shot": "apart"
+        }
+      ]
+    }
+  ]
+}
