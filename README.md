@@ -6,13 +6,15 @@ Open [index.html](index.html) in a browser with WebGL enabled. The local files i
 
 ## Explore the experiment
 
-- Choose **Beam path** to see how plasma travels from the arc source on the right, through two openings, to the target on the left. **Run guide** opens the source, skimmers, target and an example window. Use **Home** to return to the whole machine and **Cutaway** to close the section.
+- Choose **Beam path** to see how plasma travels from the arc source on the right, through two openings, to the target on the left. **Run guide** explains four stages with linked component pictures and sources. Use **Home** to return to the whole machine and **Cutaway** to close the section.
 - Select a part on the model or search under **Components**. The part record links to its neighbours and explains which features are schematic. Double-click a piece to inspect it. Cycle through the five winding packs for their individual layer and turn counts.
 - **Outer vessel** hides the magnet cryostat. This leaves the separate experimental vacuum vessel in place. **Cutaway** opens the enclosing layers along the axis. **Explode** separates the assemblies and extinguishes the plasma.
-- Open **Joints** to study an illustrative diagnostic window or the sample holder. **Take apart** moves sub-parts on their own axes. Use the small arrows beside All to step through the sequence. A window stays with its carrier. Each of the 16 drawn window kits uses the same assumed geometry.
-- Hover over a sub-part in inspection for a preview. Click it or choose a row under **Made of** to keep its sheet. Use × to dismiss it. **Documentation** downloads the study tables and source list.
+- Open **Install** to compare the 16 example windows and the sample holder. Check the interfaces to include in a kit, open any row to see its drawing assumptions, and use **Show in the 3D view** to inspect that piece. The CSV and print pack use the checked rows. Each example window contributes 12 drawn bolts. No stock or torque is inferred.
+- **Take apart** moves sub-parts on their own axes. Use the small arrows beside All to step through the sequence. The example window stays with its carrier.
+- Hover over a sub-part in inspection for a preview. Click it or choose a row under **Made of** to keep its sheet. Drag the title to detach a sheet, resize it at the bottom right and use **Tidy** to return it. Use × to dismiss it.
+- **Documentation** downloads the [two-page PDF guide](docs/user-guide.pdf). **Sources** includes the scope, references, omissions and complete HTML study tables.
 - Choose Colour, Greyscale, Blueprint or Hologram in the cube menu. **Copy link** preserves the active view. Local file links require the same path. Serve this directory on a static host to share web links.
-- On phones, scroll down for the record and tap **Diagram** to return. Optional voice uses the browser speech service, which may process audio remotely. Optional hand input loads MediaPipe on demand and uses the camera. Neither is required.
+- On phones, hold a finger still for a 3× magnifier. During inspection tap **…** for secondary controls and the drawer arrow for the kept sheet. Scroll down for the record and tap **Diagram** to return. Optional voice uses the browser speech service, which may process audio remotely. Optional hand input loads MediaPipe on demand and uses the camera. Neither is required.
 
 | Action | Input |
 | --- | --- |
@@ -24,6 +26,7 @@ Open [index.html](index.html) in a browser with WebGL enabled. The local files i
 | Explode, adjust spread | E, [ and ] |
 | Cycle pieces, toggle ghost | Comma and period, G |
 | Take apart | T |
+| Show sheets, tidy, zoom to a sub-part | S, L, Z |
 | Step back, return to previous connected part | Esc, Backspace |
 
 ## Evidence
@@ -42,6 +45,8 @@ Outer runs are shortened. The pump ducts stop before the remote pumps. Hidden cr
 
 ## Maintain and verify
 
+The [skill comparison](SKILL-GAPS.md) separates the assisted interface work from device evidence and describes a future test without prior devices. No other machine checkout is required to build or run this site.
+
 - `data.js` contains the evidence ledger, components, connections, part sheets and glossary.
 - `machine.js` constructs the mesh geometry and defines movement. `index.html` owns the camera, rendering, controls and `window.__app`.
 - `workspace.css` and `magnum.css` style the workbench. `fonts.css` embeds fonts with their OFL licences. `vendor/LICENSE.txt` covers Three.js.
@@ -58,4 +63,8 @@ node checks/gate/matrix.mjs --themes lab,greyscale,blueprint,dark --states "home
 node checks/check.mjs . out/gate.json out/gate
 node checks/pack.mjs
 node checks/check.mjs . checks/offline.json out/offline
+node checks/check.mjs . checks/study.json out/study
+node checks/check.mjs . checks/views.json out/views
 ```
+
+The tracked PDF is included in the packed page. To update its illustrations after a UI change, run the views suite first, then run `python checks/guide.py` with ReportLab installed, review both pages and repack. The site itself needs no Python installation.

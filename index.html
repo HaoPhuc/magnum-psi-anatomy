@@ -24,8 +24,8 @@
       </div>
       <nav class="ts-tabs" aria-label="Study workspace">
         <button type="button" id="tsExplore" aria-label="Study overview" aria-controls="inspBody" aria-current="page">Study</button>
-        <button type="button" id="tsInstall" aria-label="Joint reference sheets" aria-controls="dialog" title="Target and port study reference">Joints</button>
-        <a id="tsDocs" class="ts-doc" href="#" download="Magnum-PSI-reference.html" title="Download the Magnum-PSI study reference">Documentation <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v8m-3-3 3 3 3-3M2 10v3h12v-3"/></svg></a>
+        <button type="button" id="tsInstall" aria-label="Install reference sheets" aria-controls="install" title="Illustrative interfaces, drawn quantities and missing owner data">Install</button>
+        <a id="tsDocs" class="ts-doc" href="docs/user-guide.pdf" download="Magnum-PSI-user-guide.pdf" title="Download the PDF user guide">Documentation <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v8m-3-3 3 3 3-3M2 10v3h12v-3"/></svg></a>
         <span id="tsPart" hidden>Inspecting · <b id="tsPartName"></b></span>
       </nav>
       <div class="ts-util">
@@ -74,6 +74,14 @@
           <label class="slide" id="spreadWrap" hidden title="Spacing in the exploded diagram ([ and ])"><span class="sl-head">Spread <output id="oSpread">1.0×</output></span><input type="range" id="sSpread" min="0.4" max="2.5" step="0.05" value="1" aria-label="Explode distance"></label>
         </div><small>Diagram</small></div>
       </div>
+      <div class="ts-page isobar" data-tab="part" id="rowPart" hidden role="group" aria-label="The part inspected">
+        <div class="ts-g"><div class="ts-c" id="gPiece"></div><small>Piece</small></div>
+        <div class="ts-g"><div class="ts-c" id="gApart"></div><small>Take apart</small></div>
+        <div class="ts-g"><div class="ts-c" id="gShow"></div><small>Show</small></div>
+        <div class="ts-g"><div class="ts-c" id="gShare"></div><small>Share</small></div>
+        <div class="ts-g end"><div class="ts-c" id="gLeave"></div><small>Leave</small></div>
+      </div>
+      <button type="button" id="toRecord">Part record ↓</button>
     </div>
     <div class="viewbar" id="viewbar">
       <div class="navcluster" id="navCluster" role="group" aria-label="View">
@@ -112,21 +120,51 @@
       <button type="button" id="bClearSelected" aria-label="Clear selection" title="Clear selection">✕</button>
     </div>
     <svg class="triad" id="triad" viewBox="-42 -42 84 84" aria-label="Orientation. Click an axis to look along it." role="group"></svg>
+      <div class="loupe" id="loupe" aria-hidden="true" hidden><span></span><canvas></canvas></div>
+      <div id="inspectReadout"></div><div id="miniScale"></div>
       <div id="notice" hidden></div>
-      <div id="isobar" hidden>
-        <div class="isorow">
-        <strong id="isoName"></strong>
-        <span class="grp" id="gPieces"><button id="bPrev" aria-label="Previous piece" title="Previous piece (,)">‹</button><button id="bAll" title="Every piece">All</button><button id="bNext" aria-label="Next piece" title="Next piece (.)">›</button></span>
-
-        <button id="bApart" aria-pressed="false" title="Take apart (T)">Take apart</button>
-        <label id="apartWrap" hidden>Spread <input id="sApart" type="range" min="0.4" max="2.5" step="0.1" value="1"></label>
-        <span class="grp" id="gSteps" hidden><button id="bStepPrev" aria-label="Previous step">‹</button><span id="stepLbl" class="num">All</span><button id="bStepNext" aria-label="Next step">›</button></span>
-        <button id="bGhost" aria-pressed="true" title="Ghost of the rest (G)">Ghost</button>
-        <button id="bSheets" aria-pressed="true" title="Show kept and preview sheets">Sheets</button>
-        <button id="bDone" title="Back to the assembly">Done</button>
+    <div class="isobar" id="isobar" hidden>
+      <button type="button" id="bBack" hidden title="Back to the part you came from (Backspace)"></button>
+      <span class="lbl" id="isoLabel"></span>
+      <nav class="crumbs" id="crumbs" aria-label="Where it is" hidden></nav>
+      <span class="step" id="pieceStep" role="group" aria-label="Which piece">
+        <button type="button" id="bPrev" title="Previous piece (,)" aria-label="Previous piece">‹</button>
+        <button type="button" id="bAll" title="Every piece, or pick one with the arrows">All</button>
+        <button type="button" id="bNext" title="Next piece (.)" aria-label="Next piece">›</button>
+      </span>
+      <button type="button" id="bApart" class="toggle" aria-pressed="false" title="Take the part apart into its sub-parts (T)">Take apart<span class="ind" aria-hidden="true"></span></button>
+      <label class="slide" id="apartWrap" hidden title="How far the sub-parts move apart ([ and ])">Spread <input type="range" id="sApart" min="0.4" max="2.5" step="0.05" value="1" aria-label="Take-apart distance"><output id="oApart">1.0×</output></label>
+      <span class="step" id="stepStep" role="group" aria-label="Steps in the order it comes apart" hidden>
+        <button type="button" id="bStepPrev" title="Previous step" aria-label="Previous step">‹</button>
+        <button type="button" id="bSteps" title="Step through the exploded diagram">All</button>
+        <button type="button" id="bStepNext" title="Next step" aria-label="Next step">›</button>
+      </span>
+      <button type="button" id="bTurn" hidden title="The parts come apart toward you, so they hide one another: turn the view to see them side by side">Turn to see</button>
+      <button type="button" id="bGhost" class="toggle" aria-pressed="true" title="The rest of the machine as a see-through ghost (G)">Ghost<span class="ind" aria-hidden="true"></span></button>
+      <button type="button" id="bSheets" class="toggle" aria-pressed="true" title="The sub-parts' sheets beside the part (S)">Sheets<span class="ind" aria-hidden="true"></span></button>
+      <button type="button" id="bLink" class="icon" title="Copy a link to this part, piece, its sheets and the view" aria-label="Copy link"><svg viewBox="0 0 16 16"><path d="M6.5 9.5l3-3M7 4.5l1.2-1.2a2.6 2.6 0 0 1 3.7 3.7L10.7 8.2M9 11.5l-1.2 1.2a2.6 2.6 0 0 1-3.7-3.7L5.3 7.8"/></svg><span class="say">Copy link</span></button>
+      <button type="button" id="bMore" class="icon" hidden aria-expanded="false" aria-controls="isoMore" title="Take apart, Ghost, Sheets and the link" aria-label="More for this part"><svg viewBox="0 0 16 16"><circle cx="3.5" cy="8" r="1.2"/><circle cx="8" cy="8" r="1.2"/><circle cx="12.5" cy="8" r="1.2"/></svg></button>
+      <div class="isomore" id="isoMore" role="group" aria-label="More for this part" hidden></div>
+      <button type="button" class="done" id="bDone" title="Back to the assembly (Esc)">Done</button>
+      <div class="stepcap" id="stepCap" hidden></div>
+    </div>
+    <div class="hud" id="hud" hidden>
+      <section class="sheets" id="sheets" aria-label="Sheets">
+        <div class="sheets-head" id="sheetsHead" hidden>
+          <span class="eyebrow">Sheets <b id="nSheets">0</b></span>
+          <span class="dockstep" id="dockStep" hidden>
+            <button type="button" id="bCardPrev" aria-label="Previous card">‹</button>
+            <span id="cardLabel"></span>
+            <button type="button" id="bCardNext" aria-label="Next card">›</button>
+          </span>
+          <button type="button" id="bTidy" hidden title="Put the floating sheets back in the column (L)">Tidy</button>
+          <button type="button" id="bFoldAll" title="Fold every card to its top bar">Fold all</button>
+          <button type="button" id="bCloseAll" title="Close every kept sheet">Close all</button>
+          <button type="button" id="bSheetUp" class="icon" hidden aria-expanded="false" aria-controls="sheetBody" title="Pull the sheet up to read it" aria-label="Pull the sheet up"><svg viewBox="0 0 16 16"><path d="M3.5 10l4.5-4.5 4.5 4.5"/></svg></button>
         </div>
-        <p id="stepCap" class="cap" hidden></p>
-      </div>
+        <div class="sheets-body" id="sheetBody"><div class="sheets-list" id="sheetList"></div></div>
+      </section>
+    </div>
       <div id="tip" class="tip" hidden></div>
       <p id="viewDesc" class="sr-only"></p>
 </figure>
@@ -168,6 +206,35 @@
       <button type="button" role="tab" id="tSources" aria-selected="false" aria-controls="inspBody"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6.5 9.5l3-3M7 4.5l1.2-1.2a2.6 2.6 0 0 1 3.7 3.7L10.7 8.2M9 11.5l-1.2 1.2a2.6 2.6 0 0 1-3.7-3.7L5.3 7.8"/></svg>Sources</button>
     </div>
   </aside>
+  <section class="install" id="install" aria-labelledby="instTitle" hidden>
+    <header class="inst-head">
+      <div class="inst-title">
+        <h2 id="instTitle" tabindex="-1">Install reference</h2>
+        <p id="instMeta"></p>
+      </div>
+      <span class="inst-status" id="instStatus"></span>
+      <div class="inst-acts">
+        <button type="button" id="instPrint" title="Print the kit and a sheet for each selected joint, or save them as a PDF">Print or save PDF</button>
+        <button type="button" id="instCsv" title="Download the selected joints' kit lines and owner-data gaps as a spreadsheet file">Download CSV</button>
+      </div>
+    </header>
+    <p class="inst-note" id="instNote"></p>
+    <div class="inst-body">
+      <nav class="inst-index" aria-labelledby="instIndexH">
+        <div class="inst-index-head">
+          <h3 id="instIndexH">Joints</h3>
+          <span id="instCount" aria-live="polite"></span>
+        </div>
+        <div class="inst-pick">
+          <button type="button" id="instKit">Kit for the selected</button>
+          <button type="button" id="instAll">Select all</button>
+          <button type="button" id="instNone">Clear</button>
+        </div>
+        <div id="instList"></div>
+      </nav>
+      <div class="inst-doc" id="instDoc"></div>
+    </div>
+  </section>
   <footer class="statbar" id="statbar">
     <svg class="mouse" viewBox="0 0 16 16" aria-hidden="true"><rect x="4.5" y="1.8" width="7" height="12.4" rx="3.5"/><path d="M8 4v2.4"/></svg>
     <div class="hint" id="hint"></div>
@@ -175,6 +242,7 @@
     <div class="ro" id="roLine" aria-hidden="true"></div>
   </footer>
 </div>
+<div id="instPack" class="inst-pack"></div>
   <dialog id="dialog" aria-labelledby="modalTitle"><header><h2 id="modalTitle"></h2><button aria-label="Close dialog" id="closeDialog">×</button></header><div id="contents"></div></dialog>
   <p id="banner" class="banner" hidden></p>
 <svg id="overlay" class="overlay" aria-hidden="true"><line id="leader" visibility="hidden"/><circle id="leaderEnd" r="3" visibility="hidden"/></svg>
@@ -210,10 +278,27 @@ const tagLabel = (t) => (srcById.has(t) ? `Published · ${t}` : TAGS[t] || t);
 const tagList = (t) => (Array.isArray(t) ? t : [t]);
 function chip(t) { const c = el(srcById.has(t)?'a':'span', `chip ${srcById.has(t) ? 'src' : t}`, tagLabel(t)); if(srcById.has(t)){c.href=srcById.get(t).url;c.target='_blank';c.rel='noopener'} c.title = srcById.has(t) ? srcById.get(t).title : TAG_KEY[t] || ''; return c; }
 function showDialog(sources){
- const body=$('contents');body.replaceChildren();
- $('modalTitle').textContent=sources?'Sources and scope':'Viewer controls';
+ closeInstall();fold('insp',false);
+ showPane(sources?'sources':'help');
+ const body=$('inspBody');
+ body.replaceChildren(el('h2','',sources?'Sources and scope':'Settings'));
+ if(!sources){
+   const actions=el('div','actions');
+   for(const size of [1,1.5,2]){
+     const b=button(size+'×',()=>{setScale(size);sync()});
+     actions.append(b);
+   }
+   function sync(){for(const b of actions.children)b.setAttribute('aria-pressed',parseFloat(b.textContent)===uiScale)}
+   sync();body.append(el('h3','','Text size for sheets, tools and labels'),actions);
+   for(const [name,value,change] of [['Single-letter shortcuts',shortcuts,v=>{shortcuts=v;savePref('keys',v)}],['Ghost surrounding parts',iso.context,setGhost]]){
+     const label=el('label','setting'),input=el('input');input.type='checkbox';input.checked=value;
+     input.onchange=()=>change(input.checked);label.append(input,' '+name);body.append(label);
+   }
+   body.append(el('h2','','Moving around'));
+ }
  if(sources){
  body.append(el('p','','Magnum-PSI · DIFFER, Eindhoven, Netherlands. Superconducting configuration documented in 2018–2019. Reference only. Outer runs are shortened. Do not use this schematic for fabrication or maintenance.'));
+ const actions=el('div','actions');actions.append(button('Download study tables',()=>window.downloadTables()));body.append(actions);
  for(const s of DOCS.SOURCES){
    const b=el('a','',s.id+' · '+s.title); b.href=s.url;b.target='_blank';b.rel='noopener';
    body.append(b,el('p','',s.who+' · '+s.date+'. '+s.gives+' Accessed '+s.accessed+'.'));
@@ -222,16 +307,17 @@ function showDialog(sources){
  for(const [name,why,t] of DOCS.NOT_DRAWN){const row=el('p','',name+' — '+why+' ');row.append(chip(t));body.append(row)}
  }else{
  for(const [title,desc] of [
- ['Explore','Drag or use arrow keys to orbit. Shift-drag or right-drag to pan. Scroll, pinch or press + and − to zoom. Press 0 to reset the view.'],
+ ['Explore','Drag or use arrow keys to orbit. Shift-drag or right-drag to pan. Scroll, pinch or press + and − to zoom. Press 0 to reset the view. Hold a finger still to open a 3× magnifier. Slide to aim and release to select.'],
  ...(vessel ? [[vessel.label, 'Press H or use the eye beside Cutaway to hide or restore '+vessel.names+' without moving the camera.']] : []),
  ['Choose a component','Press / to search. Select to read the record. Use the Plasma switch in Cutaway to expose the target face. Double-click, press I or use the arrow in the list to inspect. On a phone scroll down to the record and tap Diagram to return.'],
  ['Separate the parts','E toggles the exploded view. In inspection use comma and period to cycle pieces and G for the ghost. Press T for a breakdown where available. Use [ and ] to adjust spread.'],
  ['Beam path','Choose Beam path to look through the cutaway from the side. The source is on the right, the test sample on the left. Choose Run guide to inspect either end.'],
  ['Window hardware','Inspect a diagnostic port and press T. Use the arrows beside All to separate the nuts, bolts, carrier and gasket. The kit is illustrative.'],
- ['Sheets and links','Hover to preview. Select a sub-part to keep its sheet. Use × to close it. Esc goes back one level. Copy link saves the current view. Local links require the same files.']
+ ['Sheets and links','Hover to preview. Click to keep a sheet. Drag its heading or use Tidy (L) to return it. S hides sheets. Z or a double-click zooms to a sub-part. Esc steps back. Copy link saves the view. Local links require the same files.'],
+ ['Install','Choose interfaces, review drawing quantities and download the selection as CSV. Use Print or save PDF for a kit summary and individual sheets.']
  ])body.append(el('h3','',title),el('p','',desc));
  }
- $('dialog').showModal();$('dialog').scrollTop=0;
+ body.scrollTop=0;body.firstChild.tabIndex=-1;body.firstChild.focus({preventScroll:true});if(innerWidth<=960)$('inspPanel').scrollIntoView();
 }
 $('closeDialog').onclick=()=>$('dialog').close();
 $('tSources').onclick=()=>showDialog(true);$('bHelp').onclick=()=>showDialog(false);
@@ -309,7 +395,7 @@ const U = {
   uScale: { value: S },
 };
 const THEMES = {
-  lab:       { name: 'Colour',    paper: '#12161d', cut: '#1d2430', ink: '#10131b', lit: '#ff9b46', flat: 0, ghost: 0.068, inkAlpha: 0.47, lineFar: 0.45, light: [-0.42, 0.58, 0.7] },
+  lab:       { name: 'Colour',    paper: '#12161d', cut: '#1d2430', ink: '#10131b', lit: '#ff9b46', flat: 0, ghost: 0.038, inkAlpha: 0.47, lineFar: 0.45, light: [-0.42, 0.58, 0.7] },
   greyscale: { name: 'Greyscale', paper: '#ffffff', cut: '#dcdcda', ink: '#0e0e0e', lit: '#ff7a1a', flat: 0, ghost: 0.08, inkAlpha: 0.90, lineFar: 0.72, light: [-0.55, 0.6, 0.6] },
   blueprint: { name: 'Blueprint', paper: '#1d4f8c', cut: '#2b5f9e', ink: '#eef4ff', lit: '#ff5a4a', flat: 1, ghost: 0.15, inkAlpha: 0.90, lineFar: 0.55, light: [-0.42, 0.58, 0.7] },
   dark:      { name: 'Hologram',  paper: '#02060c', cut: '#040a14', ink: '#c8d6fa', lit: '#ff7a1a', flat: 0, ghost: 0.12, inkAlpha: 0.88, lineFar: 0.46, light: [-0.42, 0.58, 0.7] },
@@ -796,10 +882,13 @@ const setTo = (dst, src) => { dst.az = src.az; dst.el = src.el; dst.zoom = src.z
 // The room the bars leave: the inspect bar covers the top of the view while a part is inspected.
 const phone = matchMedia('(max-width: 660px)');
 function insets() {
- const bar=$('isobar'), top=bar.hidden?$('rowExplore'):$('toolbar');
+ const top=iso.part?($('isobar').offsetHeight?$('isobar'):$('toolbar')):$('rowExplore');
  const stageBox=stage.getBoundingClientRect();
- return {l:0,r:0,t:Math.max(0,top.getBoundingClientRect().bottom-stageBox.top)+6,
- b:bar.hidden?Math.max(0,stageBox.bottom-$('navCluster').getBoundingClientRect().top)+6:($('statbar').offsetHeight+24)};
+ const dock=iso.part&&iso.pins.length&&!$('hud').hidden;
+ return {l:0,r:dock&&!narrow()?Math.min(W*.45,$('sheets').offsetWidth+24):0,
+  t:Math.max(0,top.getBoundingClientRect().bottom-stageBox.top)+6,
+  b:!iso.part?Math.max(0,stageBox.bottom-$('navCluster').getBoundingClientRect().top)+6:
+  (dock&&narrow()?Math.min($('sheets').offsetHeight,H*.30)+10:narrow()?54:blueprint?54:14)};
 }
 function shownMesh(m){
  const pc=m.userData.piece,mode=m.userData.mode,id=m.userData.part;
@@ -811,11 +900,11 @@ function shownMesh(m){
 }
 // Project the actual mesh vertices and instance bounds. A rotated world box
 // would waste almost half the available space for a round machine.
-function bounds(list,at=goal){
+function bounds(list,at=goal,sub=null){
  const {right,up,dir}=basis(at.az,at.el), out=new THREE.Box3(),q=new V3(),v=new V3(),matrix=new THREE.Matrix4();
  const point=(p)=>out.expandByPoint(q.set(p.dot(right),p.dot(up),p.dot(dir)));
  for(const pc of list)for(const m of pc.children){
-   if(!shownMesh(m))continue;
+   if(!shownMesh(m)||sub&&m.userData.sub!==sub)continue;
    const o=pieceGoal(pc).addScaledVector(m.userData.ex,iso.apartSpread*subOff(pc,m.userData.sub));
    matrix.copy(pc.parent.matrixWorld).multiply(new THREE.Matrix4().makeTranslation(o.x,o.y,o.z));
 
@@ -829,13 +918,13 @@ function bounds(list,at=goal){
  }
  return out;
 }
-function frameParts(list,pad){
- const {right,up,dir}=basis(goal.az,goal.el),b=bounds(list),ins=insets();
+function frameParts(list,pad,sub=null){
+ const {right,up,dir}=basis(goal.az,goal.el),b=bounds(list,goal,sub),ins=insets();
  const size=b.getSize(new V3()),c=b.getCenter(new V3());
  if(b.isEmpty())return;
- goal.zoom=clamp(2*fit.half/(pad*Math.max(size.x/Math.max(W-4,40),size.y/Math.max(H-ins.t-ins.b,40))*H),ZMIN,ZMAX);
+ goal.zoom=clamp(2*fit.half/(pad*Math.max(size.x/Math.max(W-ins.r-4,40),size.y/Math.max(H-ins.t-ins.b,40))*H),ZMIN,ZMAX);
  const scale=H*goal.zoom/(2*fit.half);
- goal.target.copy(right).multiplyScalar(c.x).addScaledVector(up,c.y+(ins.t-ins.b)/(2*scale)).addScaledVector(dir,c.z);
+ goal.target.copy(right).multiplyScalar(c.x+ins.r/(2*scale)).addScaledVector(up,c.y+(ins.t-ins.b)/(2*scale)).addScaledVector(dir,c.z);
 }
 function projectedRect(id){
  const list=iso.focus?.userData.part===id?[iso.focus]:piecesOf.get(id);
@@ -845,12 +934,20 @@ function projectedRect(id){
 }
 function axes(){
  const {right,up}=basis(view.az,view.el);
+ if(iso.apart)$('bTurn').hidden=!turnOffered();
+ if(iso.part&&narrow()){
+   const readout=$('inspectReadout');
+   readout.textContent='az '+Math.round(view.az)+'°  el '+Math.round(view.el)+'°  '+view.zoom.toFixed(2)+'×';
+
+ }
  $('triad').innerHTML=[['x',right.x,-up.x,'#ce402e','right','left'],['y',right.y,-up.y,'#20866e','back','front'],['z',right.z,-up.z,'#295fbc','top','bottom']].map(([l,x,y,c,pos,neg])=>
   `<g stroke="${c}"><circle data-view="${neg}" fill="none" cx="${-27*x}" cy="${-27*y}" r="4"/><path d="M0 0L${27*x} ${27*y}" stroke-width="2"/><g data-view="${pos}" transform="translate(${27*x} ${27*y})"><circle r="8" fill="${c}"/><text stroke="none" text-anchor="middle" fill="#fff" y="3">${l}</text></g></g>`).join('');
  const cm=65/ppwNow()*SCALE.cmPerUnit,unit=10**Math.floor(Math.log10(cm)),val=[1,2,5].filter(n=>n*unit<=cm).pop()*unit;
  $('scale2').firstElementChild.style.width=(val/SCALE.cmPerUnit)*ppwNow()+'px';
  const lbl=val>=100?Number((val/100).toPrecision(3))+' m':Number(val.toPrecision(3))+' cm';
  $('scale2').lastElementChild.textContent=lbl;
+ $('miniScale').textContent=lbl;
+ $('miniScale').style.setProperty('--length',(val/SCALE.cmPerUnit)*ppwNow()+'px');
  if(blueprint)renderDraft(lbl);
 }
 function renderDraft(scaleLabel){
@@ -1021,19 +1118,20 @@ function setExplode(on,frame=true) {
 }
 function setSpread(v) {
   v = clamp(+v, 0.4, 2.5);
-  if (iso.apart) { iso.apartSpread = v; $('sApart').value = v; frameIsolated(0.4); }
+  if (iso.apart) { iso.apartSpread = v; $('sApart').value = v; $('oApart').textContent=v.toFixed(1)+'×'; frameIsolated(0.4); }
   else { state.spread = v; $('sSpread').value = v; $('oSpread').textContent = `${v.toFixed(1)}×`; if (homed && !iso.part) {frameParts(pieces,1.08);startGlide(.5)} }
   dirty = true;
 }
 function frameIsolated(dur = 0, delay = 0) {
   if (!iso.part) return;
   const list = iso.focus ? [iso.focus] : piecesOf.get(iso.part);
-  frameParts(list,iso.focus?1.19:1.12);
+  frameParts(list,iso.focus?1.22:1.12,hud.zoom);
   startGlide(dur, delay);
 }
 // Going in mirrors coming back: the rest turns to a ghost, then the part lifts out while the camera glides to it.
 function inspect(id, focus = null, o = {}) {
   if (!partById.has(id)) return;
+  closeInstall();hud.zoom=null;
   if(!piecesOf.get(id).includes(focus))focus=null;
   collapsePanel();const entering = !iso.part;
   if (entering) iso.saved = snapshot(goal);
@@ -1051,6 +1149,7 @@ function inspect(id, focus = null, o = {}) {
 }
 function endInspect() {
   if (!iso.part) return;
+  hud.zoom=null;
   keptBy.set(iso.part, iso.pins);
   const was = iso.part;state.selPiece=iso.focus;
   Object.assign(iso, { part: null, focus: null, apart: false, step: null, pins: [], hot: null, history: [] });
@@ -1061,6 +1160,7 @@ function endInspect() {
 }
 function setFocus(pc) {
   if (!iso.part) return;
+  hud.zoom=null;
   iso.focus = pc; iso.step = null;
   if (!pc) iso.apart = false;
   refreshPieces(); refreshLit(); renderIsobar(); renderRecord();
@@ -1085,6 +1185,7 @@ function setApart(on) {
     iso.focus = piecesOf.get(iso.part).reduce((a, pc) => (pc.userData.restBox.getCenter(new V3()).dot(dir) > a.userData.restBox.getCenter(new V3()).dot(dir) ? pc : a));
     refreshPieces();
   }
+  hud.zoom=null;
   iso.apart = !!on; iso.step = null;
   refreshLit(); renderIsobar(); renderRecord();
   frameIsolated(0.8);
@@ -1098,32 +1199,145 @@ function setStep(n) {
   const N = stepsOf(iso.part).length;
   if (!iso.apart || !N) return;
   iso.step = n == null ? null : clamp(Math.round(n), 1, N);
+  hud.zoom=null;
   renderIsobar(); frameIsolated(0.6); dirty = true;
   announce(iso.step ? `Step ${iso.step} of ${N}: ${stepsOf(iso.part)[iso.step - 1].say}` : 'Every sub-part off');
 }
 const stepBy = (d) => { const N = stepsOf(iso.part).length, s = iso.step ?? 0; setStep(((s + d + N + 1) % (N + 1)) || null); };
 function setGhost(on) { iso.context = !!on; $('bGhost').setAttribute('aria-pressed', String(iso.context)); refreshPieces(); }
-function keep(sub) {
-  if(record.classList.contains('no-sheets'))$('bSheets').click();
-  if (!iso.part || iso.pins.includes(sub)) { revealSheet(sub); return; } // a click never closes a sheet
-  iso.pins = [...iso.pins, sub];
-  refreshLit(); renderRecord(); revealSheet(sub);
-  announce(`${sub}: sheet kept, ${iso.pins.length} kept`);
+// The same controls move between the two-row toolbar and compact menu.
+const narrow=()=>innerWidth<=960||stage.clientWidth<660;
+const hud={zoom:null,folded:new Set(),floats:new Map(),expanded:false,current:0};
+let uiScale=1;
+function savePref(name,value){try{localStorage.setItem('magnum-'+name,String(value))}catch{}}
+function setScale(value){
+ uiScale=[1,1.5,2].includes(value)?value:1;
+ document.documentElement.style.setProperty('--ui-scale',uiScale);
+ savePref('scale',uiScale);
+ if(iso.part){renderIsobar();renderSheets();frameIsolated()}
 }
-function unkeep(sub) { iso.pins = iso.pins.filter((s) => s !== sub); if (iso.hot === sub) iso.hot = null; refreshLit(); renderRecord(); announce(`${sub}: sheet closed`); }
-function revealSheet(sub) {
-  const c = [...document.querySelectorAll('#record > .sheet')].find((e) => e.dataset.sub === sub), panel = $('inspBody');
-  if (c) {
-    c.tabIndex=-1;c.focus({preventScroll:true});
-    const pr = panel.getBoundingClientRect(), cr = c.getBoundingClientRect();
-    const top = pr.top + [...panel.querySelectorAll('.handle, .rhead')].reduce((h, e) => h + (e.offsetParent ? e.offsetHeight : 0), 0) + 8;
-    if (cr.top < top || cr.bottom > pr.bottom) panel.scrollTop += cr.top - top; // its header first, below the title
+function more(on){
+ $('isoMore').hidden=!on;$('bMore').setAttribute('aria-expanded',on);
+}
+function initInspection(){
+ try{shortcuts=localStorage.getItem('magnum-keys')!=='false';setScale(+localStorage.getItem('magnum-scale'))}catch{}
+ $('bMore').onclick=()=>more($('isoMore').hidden);
+ $('bLink').onclick=()=>$('bLinkHere').click();
+ $('bBack').onclick=()=>{const h=iso.history.pop();if(h)inspect(h.part,h.focus,{back:true})};
+ $('bSteps').onclick=()=>setStep(iso.step?null:1);
+ $('bTurn').onclick=()=>{goal.el=10;goal.az=iso.part==='ports'?-15:-90;renderIsobar();frameIsolated(.6)};
+ $('toRecord').onclick=()=>{showPane('part');$('inspPanel').scrollIntoView()};
+ document.addEventListener('pointerdown',e=>{if(!e.target.closest('#isobar'))more(false)});
+ $('bSheets').onclick=()=>{
+   const hidden=record.classList.toggle('no-sheets');
+   $('bSheets').setAttribute('aria-pressed',!hidden);
+   renderSheets();frameIsolated(.4);
+ };
+ $('bTidy').onclick=()=>{hud.floats.clear();renderSheets();frameIsolated(.4)};
+ $('bCloseAll').onclick=()=>{iso.pins=[];iso.hot=null;hud.zoom=null;refreshLit();renderRecord();frameIsolated(.4)};
+ $('bFoldAll').onclick=()=>{
+   const fold=iso.pins.some(s=>!hud.folded.has(s));
+   for(const s of iso.pins)fold?hud.folded.add(s):hud.folded.delete(s);
+   renderSheets();
+ };
+ $('bSheetUp').onclick=()=>expandSheet(!hud.expanded);
+ for(const [id,d] of [['bCardPrev',-1],['bCardNext',1]])$(id).onclick=()=>{
+   hud.current=(hud.current+d+iso.pins.length)%iso.pins.length;renderSheets();
+ };
+ $('sheetList').onscroll=()=>{ov.dirty=true};
+}
+function expandSheet(on){
+ // Reading the expanded sheet overlays the model. Preserve the user's zoom.
+ hud.expanded=on;renderSheets();
+}
+function renderSheets(){
+ const pins=iso.pins,dock=narrow(),visible=!!iso.part&&!record.classList.contains('no-sheets');
+ if(!pins.length)hud.expanded=false;
+ const open=dock&&visible&&!!pins.length;
+ $('card').classList.toggle('docked',open);
+ $('card').classList.toggle('sheet-up',open&&hud.expanded);
+ $('sheets').classList.toggle('dock',dock);
+ $('sheets').classList.toggle('up',hud.expanded);
+ $('hud').hidden=!visible;
+ $('sheetsHead').hidden=!pins.length;
+ $('sheetList').replaceChildren();$('preview')?.remove();
+ $('hud').querySelectorAll('.float').forEach(e=>e.remove());
+ $('nSheets').textContent=pins.length;
+ $('bFoldAll').hidden=dock;
+ $('bFoldAll').textContent=pins.every(s=>hud.folded.has(s))?'Unfold all':'Fold all';
+ $('bTidy').hidden=dock||!pins.some(s=>hud.floats.has(s));
+ $('bSheetUp').hidden=!dock;$('bSheetUp').setAttribute('aria-expanded',hud.expanded);
+ $('dockStep').hidden=!dock;
+ hud.current=clamp(hud.current,0,Math.max(0,pins.length-1));
+ $('cardLabel').textContent='Kept '+(hud.current+1)+' of '+pins.length;
+ for(const id of ['bCardPrev','bCardNext'])$(id).hidden=pins.length<2;
+ const preview=el('div');preview.id='preview';$('sheetBody').prepend(preview);
+ for(const [i,sub] of pins.entries()){
+   if(dock&&i!==hud.current)continue;
+   const card=sheetCard(sub),float=!dock&&hud.floats.get(sub);
+   if(float)floatCard(card,float);else $('sheetList').append(card);
+ }
+ hideOverlay();ov.dirty=true;
+}
+function floatCard(card,pos){
+ if(!card.classList.contains('float')){$('hud').append(card);card.classList.add('float')}
+ card.style.width=clamp(pos.width,220,stage.clientWidth-24)+'px';
+ card.style.left=clamp(pos.x,6,stage.clientWidth-card.offsetWidth-6)+'px';
+ card.style.top=clamp(pos.y,6,stage.clientHeight-70)+'px';
+ card.style.maxHeight=(stage.clientHeight-card.offsetTop-8)+'px';
+ $('bTidy').hidden=false;ov.dirty=true;
+}
+function dragCard(card,handle,sizing=false){
+ handle.onpointerdown=e=>{
+  if(e.target.closest('button')||e.button!==0||narrow())return;
+  const r=card.getBoundingClientRect(),s=stage.getBoundingClientRect();
+  const move=ev=>{
+    const dx=ev.clientX-e.clientX,dy=ev.clientY-e.clientY;
+    if(Math.hypot(dx,dy)<3)return;
+    const pos={x:r.left-s.left+(sizing?0:dx),y:r.top-s.top+(sizing?0:dy),width:r.width+(sizing?dx:0)};
+    hud.floats.set(card.dataset.sub,pos);floatCard(card,pos);
+  };
+  function stop(){
+    window.removeEventListener('pointermove',move);window.removeEventListener('pointerup',stop);window.removeEventListener('pointercancel',stop);
   }
-  ov.dirty = true;
+  window.addEventListener('pointermove',move);window.addEventListener('pointerup',stop);window.addEventListener('pointercancel',stop);
+ };
+}
+function keep(sub){
+ if(!iso.part||!subsOf(iso.part).has(sub))return;
+ if(record.classList.contains('no-sheets'))$('bSheets').click();
+ const first=!iso.pins.length;
+ if(!iso.pins.includes(sub))iso.pins=[...iso.pins,sub];
+ hud.folded.delete(sub);hud.current=iso.pins.indexOf(sub);
+ refreshLit();renderRecord();revealSheet(sub);
+ if(first||narrow())frameIsolated(.4);
+ announce(sub+' · '+iso.pins.length+' kept');
+}
+function unkeep(sub){
+ iso.pins=iso.pins.filter(s=>s!==sub);
+ if(iso.hot===sub)iso.hot=null;
+ if(hud.zoom===sub)hud.zoom=null;
+ hud.floats.delete(sub);hud.folded.delete(sub);
+ refreshLit();renderRecord();frameIsolated(.4);announce(sub+' closed');
+}
+function revealSheet(sub){
+ const c=[...$('hud').querySelectorAll('.sheet')].find(e=>e.dataset.sub===sub);
+ if(c){c.tabIndex=-1;c.focus({preventScroll:true});if(!narrow()&&!c.classList.contains('float'))c.scrollIntoView({block:'nearest'})}
+ ov.dirty=true;
+}
+function showMe(sub){
+ if(sub&&!subsOf(iso.part).has(sub))return;
+ if(sub&&!iso.pins.includes(sub))keep(sub);
+ hud.zoom=hud.zoom===sub?null:sub;
+ frameIsolated(.65);renderSheets();
+ announce(hud.zoom?'Showing '+sub:'Whole part');
 }
 // Esc steps back one level at a time and never closes a kept sheet.
 function back() {
-  if (iso.part && iso.step != null) setStep(null);
+  if(!$('isoMore').hidden)more(false);
+  else if(hud.zoom)showMe(null);
+  else if(hud.expanded)expandSheet(false);
+  else if (iso.part && iso.step != null) setStep(null);
   else if (iso.apart) setApart(false);
   else if (iso.focus && piecesOf.get(iso.part).length > 1) setFocus(null);
   else if (iso.part) endInspect();
@@ -1277,7 +1491,16 @@ function renderList(){
  list.replaceChildren();
  for(const g of DOCS.GROUPS){
   if(filter&&filter!==g.id)continue;
-  const parts=DOCS.PARTS.filter(p=>p.group===g.id&&(!q||[p.name,p.what,...subsOf(p.id).keys(),...p.specs.flat()].join(' ').toLowerCase().includes(q)));
+  const hits=new Map();
+  const parts=DOCS.PARTS.filter(p=>{
+    if(p.group!==g.id)return false;
+    if(!q)return true;
+    const match=s=>String(s).toLowerCase().includes(q);
+    const piece=piecesOf.get(p.id).find(pc=>match(pc.userData.label));
+    const sub=[...subsOf(p.id).keys()].find(k=>match(k)||match(DOCS.SUBDOCS[sheetKey(p.id,k)]?.rows.flat().join(' ')));
+    if(!match(p.name)&&(piece||sub))hits.set(p.id,{piece,sub});
+    return piece||sub||match([p.name,p.what,p.know,...p.specs.flat(),...Object.values(p.pieces||{}).flat(2)].join(' '));
+  }).sort((a,b)=>Number(b.name.toLowerCase().includes(q))-Number(a.name.toLowerCase().includes(q)));
   if(!parts.length)continue;
   const group=el('li','tg'),head=el('div','tg-head'),caret=el('span','caret',g.name),rows=el('ul');
   group.dataset.group=g.id;caret.append(el('span','group-count',parts.length));
@@ -1294,12 +1517,13 @@ function renderList(){
    name.append(el('span','n',String(DOCS.PARTS.indexOf(p)+1).padStart(2,'0')),el('span','nm',p.name),el('span','cnt','×'+n));
    const facts=el('span','facts'),basis=el('span','basis '+p.basis);
    basis.title=p.basis==='spec'?'Based on published parameters':'Illustrative geometry';
-   facts.append(basis,n+' '+(n===1?'piece':'pieces'));
+   const hit=hits.get(p.id);
+   facts.append(basis,hit?.piece?.userData.label||hit?.sub||n+' '+(n===1?'piece':'pieces'));
    const go=el('button','go');go.setAttribute('aria-label','Inspect '+p.name);
    go.innerHTML='<svg viewBox="0 0 16 16"><path d="m6 3 5 5-5 5"/></svg>';
-   go.onclick=e=>{e.stopPropagation();inspect(p.id);collapsePanel()};
+   go.onclick=e=>{e.stopPropagation();inspect(p.id,hit?.piece);if(hit?.sub)keep(hit.sub);collapsePanel()};
    b.append(thumb(p),name,facts,eye([p],p.name),go);rows.append(b);
-   b.onclick=()=>{state.hover=null;if(iso.part)endInspect();select(p.id);if(phone.matches)$('inspPanel').scrollIntoView()};
+   b.onclick=()=>{if(hit)return go.click();state.hover=null;if(iso.part)endInspect();select(p.id);if(phone.matches)$('inspPanel').scrollIntoView()};
    b.onkeydown=e=>{if(e.target===b&&['Enter',' '].includes(e.key)){e.preventDefault();b.click()}};
    b.onmouseenter=b.onfocus=()=>{if(!iso.part){state.hover={part:p.id};refreshLit()}};
    b.onmouseleave=b.onblur=()=>{if(!iso.part){state.hover=null;refreshLit()}};
@@ -1337,25 +1561,41 @@ function showPane(tab){
  ov.dirty=true;hideOverlay();
  const machine=tab==='machine',box=$('inspBody');
  $('inspPanel').dataset.tab=tab;
- for(const id of ['Machine','Run','Part'])$('t'+id).setAttribute('aria-selected',tab===id.toLowerCase());
+ box.classList.toggle('has-record',tab==='part');
+ box.scrollTop=0;
+ for(const id of ['Machine','Run','Part','Help','Sources'])$('t'+id).setAttribute('aria-selected',tab===id.toLowerCase());
  $('tPart').hidden=!state.select&&!iso.part;
  $('treePanel').hidden=$('keyFigs').hidden=!machine;
  if(machine)overview();
  else if(tab==='part')box.replaceChildren(record);
- else{
-  box.innerHTML='<h2>Run guide</h2><p>Follow the plasma from the arc source to a material sample. Reference only.</p>';
-  for(const [name,desc,action] of [
-   ['See the beam path','In this side view, the beam travels from right to left through two skimmers.',beamView],
-   ['Inspect the source','An electric arc turns the gas into plasma at the mouth of a movable tube.',()=>inspect('source')],
-   ['Compare the skimmers','The openings pass the beam and restrict neutral gas flow between chambers.',()=>inspect('skimmers')],
-   ['Examine the target','Separate the test sample and cooling block from the manipulator.',()=>{inspect('target');setApart(true)}],
-   ['Explore a window','Step through an illustrative diagnostic joint, from the nuts to the gasket.',()=>{inspect('ports',piecesOf.get('ports')[4]);setApart(true)}]
-  ]){const b=el('button','primary',name);b.onclick=()=>{action();collapsePanel()};box.append(b,el('p','',desc))}
+ else if(tab==='run'){
+  box.innerHTML='<h2>How a run works</h2><p class="machine-sub">Follow the beam from the source to a material sample. Reference only.</p>';
+  const list=el('ol','run machine-run');box.append(list);
+  let stepNo=0;
+  for(const [title,desc,ids,refs] of [
+   ['Create plasma','An electric arc ionises gas at the source.',['source','plasma'],['S1','S3']],
+   ['Guide the beam','Five superconducting coils create the axial field that guides charged particles.',['coils','cryostat'],['S2']],
+   ['Separate the chambers','Two skimmers let the beam through while reducing the flow of neutral gas between pumped chambers.',['skimmers','vessel','pumps'],['S3']],
+   ['Expose a sample','The cooled holder supports the sample during exposure. The exchange chamber allows the sample to be transferred for analysis.',['target','teac','ports'],['S1','S3']]
+  ]){
+    const row=el('li'),p=withTerms(desc),links=el('div','chips');
+    for(const id of refs){const a=chip(id);a.className='ref';a.textContent=id;p.append(' ',a)}
+    for(const id of ids){
+      const part=partById.get(id),b=button('',()=>inspect(id),'Inspect '+part.name);
+      b.className='chip part-picture';b.style.cssText=thumb(part).style.cssText;b.append(el('span','',part.name));links.append(b);
+    }
+    row.append(el('span','run-icon',String(++stepNo).padStart(2,'0')),el('b','',title),p,links);list.append(row);
+  }
+  const action=el('div','actions');action.append(button('See the beam path',()=>{beamView();collapsePanel()}),button('Inspect the holder',()=>{inspect('target');setApart(true)}));box.append(action);
  }
  $('hint').textContent=iso.part?'Point at a sub-part to preview · click to keep its sheet · Esc steps back · Reference only':'Drag to turn · right-drag to pan · scroll to zoom · double-click to inspect · Reference only';
  $('roLine').textContent=iso.part?partById.get(iso.part).name:DOCS.PARTS.length+' components · '+pieces.length+' pieces';
  $('gSelected').hidden=!state.select||!!iso.part;
- if(state.select)$('selectionName').textContent=partById.get(state.select).name;
+ if(state.select){
+   $('selectionName').textContent=partById.get(state.select).name;
+   const count=piecesOf.get(state.select).length;
+   $('selectionCount').textContent=count>1?' ×'+count:'';
+ }
 }
 function preset(v){
  const angles={iso:[HOME.az,HOME.el],front:[-90,0],right:[0,0],back:[90,0],left:[180,0],top:[-90,89.99],bottom:[-90,-89.99]};
@@ -1384,20 +1624,15 @@ function reference(){
  return box;
 }
 function initWorkspace(){
- $('toolbar').append($('isobar'));
- $('bApart').before(el('span','divider'));
- $('bSheets').onclick=()=>{
-  const hidden=record.classList.toggle('no-sheets');
-  $('bSheets').setAttribute('aria-pressed',!hidden);ov.dirty=true;if(hidden)hideOverlay();
- };
- $('bDone').before(Object.assign(el('button','','Copy link'),{onclick:()=>$('bLinkHere').click()}));
+ initInspection();
  const toolSize = new ResizeObserver(() => {
   const card = $('card'), row = $('rowExplore');
   card.style.setProperty('--bar-height', ($('toolbar').offsetHeight+26)+'px');
+  if(iso.part&&narrow())card.style.setProperty('--compact-top',($('isobar').offsetHeight+12)+'px');
   if (row.offsetHeight) card.style.setProperty('--tools-bottom', (row.getBoundingClientRect().bottom-card.getBoundingClientRect().top+10)+'px');
  });
  toolSize.observe($('toolbar'));
- toolSize.observe($('rowExplore'));
+ toolSize.observe($('rowExplore'));toolSize.observe($('isobar'));
  $('plasmaSwitch').hidden=!state.cut;
  makeThumbnails();
  $('partTotal').textContent=DOCS.PARTS.length;
@@ -1421,25 +1656,15 @@ function initWorkspace(){
   card.title=label+' · '+tag;card.append(v,el('span','figure-label',label),el('span','figure-detail',tag));card.insertAdjacentHTML('beforeend',marks[i]);$('kfRow').append(card);
  }
  $('tMachine').onclick=()=>showPane('machine');$('tPart').onclick=()=>showPane('part');$('tRun').onclick=()=>showPane('run');
- $('bFind').onclick=()=>{fold('insp',false);showPane('machine');$('search').focus();$('search').scrollIntoView({block:'nearest'})};
+ $('bFind').onclick=()=>{closeInstall();fold('insp',false);showPane('machine');$('search').focus();$('search').scrollIntoView({block:'nearest'})};
  $('toDiagram').onclick=()=>window.scrollTo(0,0);
  $('tHelp').onclick=()=>showDialog(false);
  $('bClearSelected').onclick=()=>select(null);
  $('bInspectSelected').onclick=()=>inspect(state.select,state.selPiece);
- $('tsExplore').onclick=()=>{endInspect();select(null);fold('insp',false);collapsePanel()};
- $('tsInstall').onclick=()=>{
-  const info=el('div');
-  info.append(el('p','','Reference only. Target and port sequences are illustrative. No installation procedure is available.'));
-  for(const id of ['target','ports']){
-   const p=partById.get(id),b=el('button','primary','Inspect '+p.name);
-   b.onclick=()=>{$('dialog').close();inspect(id);setApart(true);collapsePanel()};
-   info.append(el('h3','',p.name),specTable(p.specs),b);
-  }
-  openDialog('Joint reference',info);
- };
- $('tsDocs').onclick=()=>{
+ $('tsExplore').onclick=()=>{closeInstall();endInspect();select(null);fold('insp',false);collapsePanel()};
+ window.downloadTables=()=>{
   const doc='<!doctype html><meta charset="utf-8"><title>Magnum-PSI · Study reference</title><style>body{max-width:50em;margin:auto;padding:2em;font:16px/1.5 system-ui}td{padding:6px;border-bottom:1px solid #ccc}.chip{margin-left:1em;font-size:smaller;color:#356}h2,h3{break-after:avoid}tr{break-inside:avoid}</style>'+reference().outerHTML;
-  const url=URL.createObjectURL(new Blob([doc],{type:'text/html'}));$('tsDocs').href=url;setTimeout(()=>URL.revokeObjectURL(url),20000);
+  const url=URL.createObjectURL(new Blob([doc],{type:'text/html'}));const a=el('a');a.href=url;a.download='Magnum-PSI-reference.html';a.click();setTimeout(()=>URL.revokeObjectURL(url),20000);
  };
  for(const [id,panel] of [['bPanels','insp'],['bTopFold','top'],['openTop','top'],['openInsp','insp']])$(id).onclick=()=>fold(panel,!app.classList.contains('fold-'+panel));
  document.querySelector('#inspPanel .fold').onclick=$('bPanels').onclick;
@@ -1473,10 +1698,7 @@ function initWorkspace(){
  $('bLegend').onclick=()=>openDialog('Material key',...[['steel','Metal housing'],['copper','Copper winding or example heat sink'],['tungsten','Sample (example)'],['glass','Illustrative window'],['plasma','Plasma']].map(([tone,name])=>{
   const row=el('p','',name);row.style.borderLeft='12px solid '+TONES[tone];row.style.paddingLeft='10px';return row
  }));
- $('bSettings').onclick=()=>{
-  const labels=[['Enlarge text',app.classList.contains('large'),v=>app.classList.toggle('large',v)],['Single-letter shortcuts',shortcuts,v=>shortcuts=v],['Ghost surrounding parts',iso.context,setGhost]];
-  openDialog('Settings',...labels.map(([text,val,change])=>{const l=el('label'),x=el('input');x.type='checkbox';x.checked=val;x.onchange=()=>change(x.checked);l.append(x,text);return l}));
- };
+  $('bSettings').onclick=()=>showDialog(false);
  setupInput();
 }
 
@@ -1487,10 +1709,17 @@ function setupInput(){
   const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition;
   const input=el('input');input.type='search';input.placeholder='Inspect plasma beam';input.setAttribute('aria-label','Viewer command');
   const run=el('button','primary','Run'),listen=el('button','','Listen'),note=el('p');
-  const actions={home:'bHome',cutaway:'bCut',explode:'bExplode',ghost:'bGhost',done:'bDone','take apart':'bApart','zoom in':'bZoomIn','zoom out':'bZoomOut'};
+  const actions={home:'bHome',cutaway:'bCut',explode:'bExplode',ghost:'bGhost',done:'bDone','take apart':'bApart','zoom in':'bZoomIn','zoom out':'bZoomOut',
+     'outer vessel':'bOuterVessel','next piece':'bNext','previous piece':'bPrev','all pieces':'bAll','next step':'bStepNext','previous step':'bStepPrev',
+     'tidy':'bTidy','close all':'bCloseAll',sheets:'bSheets',install:'tsInstall',study:'tsExplore','run guide':'tRun',orbit:'bOrbit'};
   const execute=()=>{
    const q=input.value.toLowerCase().replace(/[.!?]/g,'').trim();
-   const part=q.replace(/^(inspect|show|select) (the )?/,'');
+   const part=q.replace(/^(inspect|show|select|keep) (the )?/,'');
+   if(['front','right','back','left','top','bottom','iso'].includes(q)){$('dialog').close();preset(q);return}
+   if(iso.part){
+     const sub=[...subsOf(iso.part).keys()].find(x=>x.toLowerCase()===part);
+     if(sub){$('dialog').close();keep(sub);return}
+   }
    const p=DOCS.PARTS.find(p=>part.length>=3&&p.name.toLowerCase().includes(part));
    if(p){$('dialog').close();if(q.startsWith('select ')){endInspect();select(p.id)}else inspect(p.id);return}
    if(Object.hasOwn(actions,q)&&$(actions[q]).getClientRects().length){$('dialog').close();$(actions[q]).click();return}
@@ -1564,21 +1793,35 @@ function specTable(rows) {
   for (const [label, value, tg] of rows) { const tr = el('tr'), td = el('td', 'num', value == null || tagList(tg).includes('awaiting') ? '' : value); td.append(...chips(tg)); tr.append(el('td', '', label), td); t.append(tr); }
   return t;
 }
-function sheetCard(sub) {
-  const d = DOCS.SUBDOCS[sheetKey(iso.part, sub)], card = el('section', `sheet${iso.hot === sub ? ' hot' : ''}`);
-  card.dataset.sub = sub;
-  const head = el('header'), x = el('button', '', '×');
-  x.setAttribute('aria-label', `Close the sheet for ${sub}`); x.onclick = () => unkeep(sub);
-  head.append(el('span', '', d?.title || sub), x);
-  card.append(head);
-  const n = subsOf(iso.part).get(sub), all = piecesOf.get(iso.part).length;
-  if (all > 1) card.append(el('div', 'chip', n === all ? `Same on all ${all}` : `On ${n} of ${all}`));
-  if (d) { if (d.material) card.append(el('p', '', `Material: ${d.material}`)); card.append(specTable(d.rows || [])); if (d.note) card.append(el('p', '', d.note)); }
-  else card.append(el('p', '', 'No separate data is published for this sub-part.'));
-  card.onmouseenter = () => { iso.hot = sub; refreshLit(); card.classList.add('hot'); };
-  card.onmouseleave = () => { iso.hot = null; refreshLit(); card.classList.remove('hot'); };
-  card.append(el('small','sourceNote','Reference only'));
-  return card;
+function sheetCard(sub,preview=false){
+ const d=DOCS.SUBDOCS[sheetKey(iso.part,sub)],card=el('section','sheet screen');
+ card.dataset.sub=sub;
+ const head=el('header','bar'),label=el('span','ttl',sub);
+ head.append(label);
+ if(preview){
+   const b=button('Keep',()=>keep(sub));b.className='keep';head.append(b);
+ }else{
+   if(!narrow()){
+     const folded=hud.folded.has(sub);
+     card.classList.toggle('folded',folded);
+     head.classList.add('grab');dragCard(card,head);
+     head.append(button(folded?'›':'⌄',()=>{folded?hud.folded.delete(sub):hud.folded.add(sub);renderSheets()},folded?'Expand sheet':'Fold sheet'));
+     const handle=el('span','size-handle','◢');handle.title='Resize sheet';dragCard(card,handle,true);card.append(handle);
+   }
+   const zoom=button(hud.zoom===sub?'−':'⌖',()=>showMe(sub),hud.zoom===sub?'Return to whole part (Z)':'Show me (Z)');
+   zoom.setAttribute('aria-label',zoom.title);
+   const x=button('×',()=>unkeep(sub),'Close sheet');x.setAttribute('aria-label','Close the sheet for '+sub);
+   head.append(zoom,x);
+ }
+ const n=subsOf(iso.part).get(sub),all=piecesOf.get(iso.part).length;
+ head.append(el('span','line2',iso.focus?.userData.label||partById.get(iso.part).name));
+ card.append(head,el('h4','',d?.title||sub));
+ if(all>1)card.append(el('div','from',n===all?'Same on all '+all:'On '+n+' of '+all));
+ if(d){card.append(specTable(d.rows||[]));if(d.note)card.append(el('p','',d.note))}
+ card.onmouseenter=()=>{iso.hot=sub;refreshLit();card.classList.add('hot')};
+ card.onmouseleave=()=>{iso.hot=null;refreshLit();card.classList.remove('hot')};
+ card.append(el('small','sourceNote','Reference only'));
+ return card;
 }
 function withTerms(text, used = new Set()) {
   const p = el('p'), hits = [];
@@ -1603,45 +1846,43 @@ let recordOf = null;
 function focusRecord(){const title=record.querySelector('h2');if(title){title.tabIndex=-1;title.focus({preventScroll:true})}}
 function renderRecord() {
   const box = record, id = iso.part || state.select, p = id && partById.get(id);
-  box.replaceChildren();
-  $('inspBody').classList.toggle('has-record', !!p);
-  if (id !== recordOf) { recordOf = id; $('inspBody').scrollTop = 0; } // a new record starts at its title
-  showPane(p?'part':'machine');
+  const same=id===recordOf,scroll=same?$('inspBody').scrollTop:0;
+  recordOf=id;box.replaceChildren();showPane(p?'part':'machine');renderSheets();
   if(!p)return;
   const n = piecesOf.get(id).length, terms = new Set();
-  const head = el('div', 'rhead');
-  const backList=el('button','','‹ All components');
-  backList.onclick=()=>{if(iso.part)endInspect();select(null);$('inspBody').scrollTop=0;$('list').querySelector('[data-part="'+id+'"]')?.focus()};
-  head.append(backList);
-  const tile=el('div','rec-head part-tile'),title=el('div'),num=DOCS.PARTS.indexOf(p)+1,meta=el('div','part-no');
-  meta.append(el('b','',String(num).padStart(2,'0')),' · '+DOCS.GROUPS.find(g=>g.id===p.group).name+' · part '+num+' of '+DOCS.PARTS.length);
-  title.append(meta,el('h2','',p.name+(n>1?' ×'+n:'')));tile.append(thumb(p),title);head.append(tile);
-  if (iso.focus) head.append(el('p', 'chip', iso.focus.userData.label));
-  box.append(head);
-  const basisNote=el('p','sourceNote','Drawn from '+(p.basis==='spec'?'published parameters':'public descriptions with schematic dimensions')+'.');
-  if(!iso.part&&state.selPiece)head.append(el('span','chip',state.selPiece.userData.label));
-  if(!iso.part){const b=el('button','primary','Inspect component');b.onclick=()=>{inspect(id,state.selPiece);collapsePanel()};box.append(b)}
-
-  if(iso.apart){
-  const spread=el('label','phoneSpread','Spread'),input=el('input');input.type='range';input.min=.4;input.max=2.5;input.step=.1;input.value=iso.apartSpread;input.oninput=()=>setSpread(input.value);spread.append(input);box.append(spread)
+  const nav=el('div','rec-nav'),backList=button('All components',()=>{showPane('machine');$('list').querySelector('[data-part="'+id+'"]')?.focus()});
+  backList.className='rec-back';nav.append(backList);box.append(nav);
+  const tile=el('div','rec-head'),title=el('div','rec-txt'),num=DOCS.PARTS.indexOf(p)+1,meta=el('div','piece-of');
+  meta.append(el('span','no',String(num).padStart(2,'0')),' · '+DOCS.GROUPS.find(g=>g.id===p.group).name+' · part '+num+' of '+DOCS.PARTS.length);
+  const pc=iso.part?iso.focus:state.selPiece;
+  if(pc&&n>1)meta.append(' · '+pc.userData.label+' · '+(piecesOf.get(id).indexOf(pc)+1)+' of '+n);
+  const h=el('h2','',p.name);if(n>1&&!pc)h.append(el('small','',' ×'+n));
+  title.append(meta,h);tile.append(thumb(p),title);box.append(tile);
+  const actions=el('div','actions');
+  if(!iso.part||comesApart(id)){
+    const b=button(!iso.part?'Inspect':iso.apart?'Put back together':'Take apart',()=>iso.part?setApart(!iso.apart):inspect(id,pc));
+    b.className='primary';actions.append(b);
   }
-
-  if(iso.part&&!comesApart(id))box.append(el('p','sourceNote','Shown as a fixed assembly. No removable joint is modelled.'));
-  if(!iso.part){
-   const hide=el('button','','Hide');
-   hide.onclick=()=>setVisibility([p],false);
-   box.append(hide);
-  }
-  box.append(basisNote);
-  const stats=el('div','facts-row');
+  actions.append(button('Hide',()=>{endInspect();setVisibility([p],false)}));
+  const index=el('nav','rec-index');index.append(el('span','','On this record'));box.append(actions,index);
+  const stats=el('div','glance');
   for(const [label,value,tags] of p.specs.filter(r=>r[1]&&String(r[1]).length<24).slice(0,3)){
-   const stat=el('div');
-   stat.append(el('strong','',value),el('span','',label),el('span','',tagList(tags).map(tagLabel).join(' · ')));
-   stats.append(stat);
+    const stat=el('div'),[v,...unit]=String(value).split(' '),val=el('b','',v);
+    if(unit.length)val.append(el('small','',' '+unit.join(' ')));
+    stat.append(val,el('span','',label),el('span','figure-evidence',tagList(tags).map(tagLabel).join(' · ')));
+    stats.append(stat);
   }
   if(stats.children.length)box.append(stats);
   box.append(withTerms(p.what, terms));
   const specs=el('section');specs.append(el('h3','','Specification'),specTable(p.specs||[]));
+  const joins=DOCS.JOINS.filter(([a,b])=>a===id||b===id);
+  if(joins.length){
+    box.append(el('h3','','How it attaches'));
+    for(const [a,b,text,tags] of joins){
+      const other=a===id?b:a,row=el('p','attach'),go=button(partById.get(other)?.name||other,()=>iso.part?inspect(other):select(other));
+      go.className='chip';row.append(go,el('br'),text,' ',...chips(tags));box.append(row);
+    }
+  }
   // Rows that differ from piece to piece: the piece in view, or every piece side by side.
   const byPiece = Object.entries(p.pieces || {});
   if (byPiece.length) {
@@ -1651,55 +1892,69 @@ function renderRecord() {
     for (const [k, rows] of shown) { if (!iso.focus) box.append(el('p', '', k)); box.append(specTable(rows)); }
   }
   if (p.know) { specs.append(el('h3', '', 'Good to know')); specs.append(withTerms(p.know, terms)); }
-  if (iso.part) {
-    box.append(el('h3', '', 'Made of'));
-    for (const [sub, count] of subsOf(id)) {
-
-      const b = el('button', 'made'); b.setAttribute('aria-pressed', String(iso.pins.includes(sub)));
-      b.append(el('span', '', sub), el('span', 'num', n > 1 ? `${count}/${n}` : ''));
-      b.onclick=()=>keep(sub);
-      b.onmouseenter = b.onfocus = () => { state.hover = { part: id, sub }; refreshLit(); };
-      b.onmouseleave = b.onblur = () => { state.hover = null; refreshLit(); };
-      box.append(b);
-    }
-    const preview=el('div');preview.id='preview';head.after(preview);
-    for(const sub of iso.pins) preview.after(sheetCard(sub));
+  box.append(el('h3','',iso.apart?'Taken apart into':'Made of'));
+  let number=0;
+  for(const [sub,count] of subsOf(id)){
+    const b=button('',()=>{if(!iso.part)inspect(id,pc);keep(sub)});
+    b.className='made';b.setAttribute('aria-pressed',iso.pins.includes(sub));
+    b.append(el('span','num',String(++number).padStart(2,'0')),el('span','',sub),el('span','num',n>1?count+'/'+n:''));
+    b.onmouseenter=b.onfocus=()=>{state.hover={part:id,sub};refreshLit()};
+    b.onmouseleave=b.onblur=()=>{state.hover=null;refreshLit()};
+    box.append(b);
   }
-  box.append(specs);
-  const joins = DOCS.JOINS.filter(([a, b]) => a === id || b === id);
-  if (joins.length) {
-    box.append(el('h3', '', 'How it attaches'));
-    for (const [a, b, text, tags] of joins) {
-      const other = a === id ? b : a, row = el('p'), go = el('button', '', partById.get(other)?.name || other);
-      go.onclick = () => (iso.part ? inspect(other) : select(other));
-      row.append(go, ` ${text}`); for (const t of tags) row.append(chip(t)); box.append(row);
-    }
-  }
-  if ((p.sources || []).length) box.append(el('p', '', `Sources: ${p.sources.map((s) => `${s} · ${srcById.get(s)?.title || s}`).join('; ')}`));
+  box.append(specs,el('p','sourceNote','Drawn from '+(p.basis==='spec'?'published parameters':'public descriptions with schematic dimensions')+'.'));
+  if(!comesApart(id))box.append(el('p','sourceNote','Shown as a fixed assembly. No removable joint is modelled.'));
+  box.append(el('h3','','Sources'));
   const used = new Set([...(p.specs || []).flatMap((r) => tagList(r[2])), ...Object.values(p.pieces || {}).flat().flatMap((r) => tagList(r[2])), ...joins.flatMap((j) => j[3])]);
-  box.append(el('h3', '', 'What the tags mean'));
-  for (const t of used) box.append(el('p', '', `${tagLabel(t)}: ${srcById.has(t) ? srcById.get(t).title : TAG_KEY[t]}`));
+  for(const t of used){const row=el('p');row.append(chip(t),' ',srcById.get(t)?.title||TAG_KEY[t]);box.append(row)}
+  for(const h of box.querySelectorAll('h3')){
+    if(h.textContent==='Good to know'||h.textContent==='By piece')continue;
+    index.append(button(h.textContent,()=>h.scrollIntoView({block:'start'})));
+  }
+  $('inspBody').scrollTop=scroll;
 }
-function renderIsobar() {
-  const bar = $('isobar');
-  bar.hidden = !iso.part;
-  $('rowExplore').hidden=!!iso.part;
-  $('card').classList.toggle('inspecting',!!iso.part);
-  if (!iso.part) return;
-  const list = piecesOf.get(iso.part), N = stepsOf(iso.part).length;
-  $('isoName').textContent = partById.get(iso.part).name;
-  $('gPieces').hidden = list.length < 2;
-  $('bApart').hidden=!comesApart(iso.part);
-  $('bAll').textContent = iso.focus ? `${iso.focus.userData.label} · ${list.indexOf(iso.focus) + 1}/${list.length}` : `All ${list.length}`;
-  $('bApart').setAttribute('aria-pressed', String(iso.apart));
-  $('bApart').disabled = !comesApart(iso.part);
-  $('bApart').title = comesApart(iso.part) ? 'Take apart (T)' : 'Nothing on this part comes off: it is one piece, or welded';
-  $('apartWrap').hidden = !iso.apart;
-  $('gSteps').hidden = !iso.apart || !N;
-  $('stepLbl').textContent = iso.step ? `Step ${iso.step} / ${N}` : 'All';
-  const cap = $('stepCap');
-  cap.hidden = !(iso.apart && iso.step);
-  if (!cap.hidden) { cap.textContent = `Step ${iso.step} of ${N}: ${stepsOf(iso.part)[iso.step - 1].say}. `; cap.append(...chips(DOCS.ORDER[iso.part].tag)); }
+function turnOffered(){
+ if(!iso.focus)return false;
+ const axis=iso.focus.children.find(m=>m.userData.ex?.lengthSq()>0)?.userData.ex;
+ if(!axis)return false;
+ const d=axis.clone().normalize().applyQuaternion(iso.focus.userData.q);
+ return Math.abs(d.dot(basis(goal.az,goal.el).dir))>.88;
+}
+function renderIsobar(){
+ const compact=narrow(),on=!!iso.part,bar=$('isobar');
+ bar.hidden=!on;bar.classList.toggle('on',on);bar.classList.toggle('compact',compact);
+ $('rowExplore').hidden=on;$('rowPart').hidden=!on||compact;
+ $('card').classList.toggle('inspecting',on);$('card').classList.toggle('compact',compact&&on);
+ $('toRecord').hidden=!on;
+ more(false);
+ if(!on)return;
+ const list=piecesOf.get(iso.part),p=partById.get(iso.part),steps=stepsOf(iso.part),N=steps.length;
+ const name=iso.focus&&list.length>1?iso.focus.userData.label:p.name+(list.length>1?' ×'+list.length:'');
+ $('isoLabel').replaceChildren(el('b','',name),el('small','shape-basis',p.basis==='spec'?'Based on published parameters':'Illustrative shape'));
+ $('isoLabel').title=name;
+ $('pieceStep').hidden=list.length<2;
+ $('bAll').textContent=iso.focus?(list.indexOf(iso.focus)+1)+' / '+list.length:'All '+list.length;
+ $('bApart').hidden=!comesApart(iso.part);
+ $('bApart').setAttribute('aria-pressed',iso.apart);
+ $('apartWrap').hidden=!iso.apart;
+ $('stepStep').hidden=!iso.apart||!N;
+ $('bSteps').textContent=iso.step?(compact?'':'Step ')+iso.step+' / '+N:'All '+N;
+ $('bBack').hidden=!iso.history.length;
+ $('bBack').textContent=iso.history.length?'‹ '+partById.get(iso.history.at(-1).part).name:'';
+ $('bMore').hidden=!compact;
+ $('bTurn').hidden=!iso.apart||!turnOffered();
+ const cap=$('stepCap');cap.hidden=!(iso.apart&&iso.step);
+ if(!cap.hidden)cap.replaceChildren(el('b','','Step '+iso.step+' of '+N+' · '+steps[iso.step-1].say),' Illustrative sequence · ',...chips(DOCS.ORDER[iso.part].tag));
+ for(const [group,ids] of Object.entries({gPiece:['bBack','isoLabel','crumbs','pieceStep'],gApart:['bApart','apartWrap','stepStep','bTurn'],gShow:['bGhost','bSheets'],gShare:['bLink'],gLeave:['bDone']})){
+   for(const id of ids)$(compact?'isoMore':group).append($(id));
+ }
+ if(compact){
+   bar.prepend($('isoLabel'),$(iso.apart?'stepStep':'pieceStep'));
+   $('isoMore').after($('bDone'));
+ }
+ $('gApart').parentElement.hidden=!comesApart(iso.part);
+ $('card').style.setProperty('--bar-height',($('toolbar').offsetHeight+26)+'px');
+ if(compact)$('card').style.setProperty('--compact-top',(bar.offsetHeight+12)+'px');
 }
 
 // ---------- The overlay: one leader line, drawn only while nothing moves ----------
@@ -1708,22 +1963,25 @@ function hideOverlay() { $('leader').setAttribute('visibility', 'hidden'); $('le
 // A point on the sub-part's surface nearest the sheet (a ring's middle is empty space; a bolt ring ends on one bolt).
 function subPoint(sub,toX,toY){
   const r=canvas.getBoundingClientRect(),ins=insets();
-  for(let x=W-3;x>1;x-=2)for(let y=ins.t+1;y<H-ins.b;y+=2){
+  if(!renderer)return null;
+  const jump=iso.part?2:5;
+  for(let x=W-ins.r-3;x>1;x-=jump)for(let y=ins.t+1;y<H-ins.b;y+=jump){
     const m=pixel(x,y);
-    if(m?.userData.sub===sub&&m.userData.part===iso.part&&pixel(x-1,y)===m&&pixel(x,y+1)===m)return{x:r.left+x,y:r.top+y};
+    if(!m||m.userData.part!==(iso.part||state.select)||(iso.part&&m.userData.sub!==sub))continue;
+    if(pixel(x-1,y)===m&&pixel(x,y+1)===m)return{x:r.left+x,y:r.top+y};
   }
   return null;
 }
 function layoutOverlay() {
-  if(!record.isConnected||record.classList.contains('no-sheets')){ov.dirty=false;hideOverlay();return}
-  ov.dirty = false;
-  const cards = [...document.querySelectorAll('.sheet')], card = cards.find((c) => c.dataset.sub === iso.hot) || cards[0];
-  if(!iso.part||!card) { hideOverlay(); return; }
-  const cr = card.getBoundingClientRect();
-  if (cr.top < document.querySelector('.rhead').getBoundingClientRect().bottom-1 || cr.top > innerHeight-20) { hideOverlay(); return; }
-  const sx = cr.left < W ? cr.left + 12 : cr.left, sy = cr.top + 14, p = subPoint(card.dataset.sub, sx, sy);
-  if (!p||record.classList.contains('no-sheets')) { hideOverlay(); return; }
-  if(phone.matches){hideOverlay();return}
+  ov.dirty=false;
+  const cards=[...$('hud').querySelectorAll('.sheet')];
+  const card=iso.part?cards.find(c=>c.dataset.sub===iso.hot)||cards[0]:state.select?$('gSelected'):null;
+  if(!card||narrow()||!card.offsetWidth){hideOverlay();return}
+  const cr=card.getBoundingClientRect(),r=stage.getBoundingClientRect();
+  if(cr.top<r.top||cr.top>r.bottom-15){hideOverlay();return}
+  const sx=iso.part?cr.left:cr.right-12,sy=iso.part?cr.top+14:cr.bottom;
+  const p=subPoint(card.dataset.sub,sx,sy);
+  if(!p){hideOverlay();return}
   const l = $('leader'), e = $('leaderEnd');
   l.setAttribute('x1', sx); l.setAttribute('y1', sy); l.setAttribute('x2', p.x); l.setAttribute('y2', p.y); e.setAttribute('cx', p.x); e.setAttribute('cy', p.y);
   l.setAttribute('visibility', 'visible'); e.setAttribute('visibility', 'visible'); ov.shown = true;
@@ -1737,10 +1995,12 @@ function describeView() {
 
 // ---------- Links: the state lives in the address, so a view can be shared and Back works ----------
 function linkOf() {
+  if(install.open)return '#install='+(install.joint||'kit')+'&pick='+picked().join(',')+'&theme='+themeName();
   const kv = [];
   if (iso.part) {
     kv.push(['part', iso.part]);
     if (iso.focus) kv.push(['piece', slug(iso.focus.userData.label)]);
+    if(hud.zoom)kv.push(['show',slug(hud.zoom)]);
     if (iso.pins.length) kv.push(['sheets', iso.pins.map(slug).join(',')]);
     if (iso.apart) kv.push(['apart', '1']);
     if (iso.step) kv.push(['step', String(iso.step)]);
@@ -1758,7 +2018,7 @@ function linkOf() {
 }
 let linkKey = null, linkAt = 0;
 function writeLink() { // a new part or piece adds a history entry; anything else replaces the current one
-  const h = linkOf(), key = [iso.part, iso.focus?.userData.label, state.select].join('|');
+  const h = linkOf(), key = [install.open,install.joint,iso.part, iso.focus?.userData.label, state.select].join('|');
   if (h === location.hash) return;
   if (linkKey !== null && key !== linkKey) history.pushState(null, '', h); else history.replaceState(null, '', h);
   linkKey = key;
@@ -1767,6 +2027,8 @@ function applyLink(hash) {
   const q = new URLSearchParams(hash.replace(/^#/,''));
   hiddenParts.clear();for(const id of (q.get('hide')||'').split(','))if(partById.has(id))hiddenParts.add(id);
   if (q.has('theme')) setTheme(q.get('theme'));
+  if(q.has('install')){openInstall(q.get('install'),q.has('pick')?q.get('pick').split(','):null);return}
+  closeInstall();
   setPlasma(q.get('plasma')!=='0');state.cut=q.get('cut')==='1'; setExplode(q.has('explode'));setGhost(q.get('ghost')!=='0');
   if (q.has('explode')) {state.spread=clamp(+q.get('explode')||1,.4,2.5);$('sSpread').value=state.spread;$('oSpread').textContent=state.spread.toFixed(1)+'×';if(!q.has('part'))frameParts(pieces,1.08)}
   const part = q.get('part');
@@ -1781,7 +2043,8 @@ function applyLink(hash) {
     if ((q.get('apart') === '1') !== iso.apart) setApart(q.get('apart') === '1');
     if(iso.apart){setSpread(+q.get('gap')||1);setStep(+q.get('step')||null)}
 
-    refreshLit(); renderRecord();
+    hud.zoom=iso.pins.find(x=>slug(x)===q.get('show'))||null;
+    refreshLit();renderRecord();frameIsolated();
   } else {
     if (iso.part) endInspect();
     const selected=q.get('select')||null;
@@ -1789,7 +2052,7 @@ function applyLink(hash) {
   }
   const v = (q.get('view') || '').split(',').map(Number);
   if (v.length === 6 && v.every(Number.isFinite)) { Object.assign(goal, { az: v[0], el: clamp(v[1], -89.99, 89.99), zoom: clamp(v[2], ZMIN, ZMAX) }); ; goal.target.set(v[3], v[4], v[5]); setTo(view, goal); glide = null; touched = true; }
-  linkKey = [iso.part, iso.focus?.userData.label, state.select].join('|');
+  linkKey = [false,install.joint,iso.part, iso.focus?.userData.label, state.select].join('|');
   dirty = true;
 }
 addEventListener('popstate', () => applyLink(location.hash));
@@ -1800,17 +2063,58 @@ $('bLinkHere').onclick = async () => { writeLink(); try { await navigator.clipbo
 const pointers = new Map();
 let drag = null, hoverAt = null;
 const local = (e) => { const r = canvas.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
+// A stationary finger requests a new 3x render around the touch point.
+// Separate targets preserve both the main view and its picking buffer.
+const loupe={timer:0,lens:null};
+function stopLoupe(){
+ clearTimeout(loupe.timer);$('loupe').hidden=true;
+}
+function drawLoupe(p){
+ if(!renderer||!drag||pointers.size!==1||drag.moved)return;
+ const root=$('loupe'),cv=root.querySelector('canvas'),size=264,extent=44;
+ const hit=pickAt(p.x,p.y);
+ root.querySelector('span').textContent=hit?nameOf(hit):'';
+ root.hidden=false;
+ root.style.left=clamp(p.x-66,8,W-140)+'px';
+ root.style.top=clamp(p.y>root.offsetHeight+24?p.y-root.offsetHeight-20:p.y+26,6,H-root.offsetHeight-6)+'px';
+ if(!loupe.lens){
+   cv.width=cv.height=size;
+   const ink=new THREE.WebGLRenderTarget(size,size,{depthTexture:new THREE.DepthTexture(size,size)});
+   ink.texture.minFilter=ink.texture.magFilter=THREE.NearestFilter;
+   loupe.lens={ink,color:new THREE.WebGLRenderTarget(size,size,{stencilBuffer:true}),
+      output:new THREE.WebGLRenderTarget(size,size),data:new Uint8Array(size*size*4),ctx:cv.getContext('2d')};
+ }
+ const {ink,color,output,data,ctx}=loupe.lens,cam=camera.clone(),u=post.uniforms;
+ cam.setViewOffset(W,H,p.x-extent/2,p.y-extent/2,extent,extent);
+ const floor=U.uFloor.value.clone();
+ try{
+   U.uFloor.value.w=0;
+   u.tColor.value=color.texture;u.tInk.value=ink.texture;u.tDepth.value=ink.depthTexture;u.uTexel.value.set(1/size,1/size);
+   drawPasses(cam,ink,color,output);
+   renderer.readRenderTargetPixels(output,0,0,size,size,data);
+   const img=ctx.createImageData(size,size);
+   for(let row=0;row<size;row++)img.data.set(data.subarray(row*size*4,(row+1)*size*4),(size-row-1)*size*4);
+   ctx.putImageData(img,0,0);
+ }finally{
+   renderer.setRenderTarget(null);U.uFloor.value.copy(floor);
+   u.tColor.value=rtColor.texture;u.tInk.value=rtInk.texture;u.tDepth.value=rtInk.depthTexture;
+   u.uTexel.value.set(1/rtInk.width,1/rtInk.height);
+ }
+}
 canvas.addEventListener('contextmenu', (e) => e.preventDefault());
 canvas.addEventListener('pointerdown', (e) => {
   if(rotating)$('bRotate').click();
   stopGlide();setHover(null);canvas.setPointerCapture(e.pointerId);
   pointers.set(e.pointerId, local(e));
   const p = local(e);
-  drag = { x: p.x, y: p.y, x0: p.x, y0: p.y, moved: false, pan: panMode || e.button === 2 || e.shiftKey, pinch: pointers.size === 2 ? null : undefined };
+  stopLoupe();
+  if(e.pointerType==='touch'&&pointers.size===1)loupe.timer=setTimeout(()=>drawLoupe(p),450);
+  drag = { x: p.x, y: p.y, x0: p.x, y0: p.y, moved: false, pan: panMode || e.button === 2 || e.button === 1 || e.shiftKey, pinch: pointers.size === 2 ? null : undefined };
 });
 canvas.addEventListener('pointermove', (e) => {
   const p = local(e);
   if (pointers.has(e.pointerId)) pointers.set(e.pointerId, p);
+  if(drag&&!$('loupe').hidden){drawLoupe(p);return}
   if (drag && pointers.size === 2) { // two fingers: pinch to zoom
     const [a, b] = [...pointers.values()], d = Math.hypot(a.x - b.x, a.y - b.y);
     if (drag.pinch) zoomAt(d / drag.pinch, (a.x + b.x) / 2, (a.y + b.y) / 2);
@@ -1825,6 +2129,7 @@ canvas.addEventListener('pointermove', (e) => {
   hoverAt = p;
 });
 function releasePointer(e) {
+  stopLoupe();
   if(!pointers.delete(e.pointerId))return;
   if(e.type==='pointerup'&&drag&&!drag.moved&&!pointers.size)clickAt(local(e));
   const next=pointers.values().next().value;
@@ -1832,7 +2137,7 @@ function releasePointer(e) {
 }
 for(const type of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(type,releasePointer);
 canvas.addEventListener('pointerleave', () => { hoverAt = null; setHover(null); });
-canvas.addEventListener('dblclick', (e) => { const h = pickAt(...Object.values(local(e))); if (h && !iso.part) inspect(h.mesh.userData.part,h.mesh.userData.piece);else if(!h)$('bHome').click(); });
+canvas.addEventListener('dblclick', (e) => { const h = pickAt(...Object.values(local(e))); if (h && !iso.part) inspect(h.mesh.userData.part,h.mesh.userData.piece);else if(h&&iso.part)showMe(h.mesh.userData.sub);else if(!h)$('bHome').click(); });
 canvas.addEventListener('wheel', (e) => { e.preventDefault(); const p = local(e); zoomAt(Math.exp(-e.deltaY * 0.0015), p.x, p.y); }, { passive: false });
 let previewTimer;function setHover(hit) {
   const tip = $('tip');
@@ -1841,9 +2146,9 @@ let previewTimer;function setHover(hit) {
   tip.hidden = !hit;
   clearTimeout(previewTimer);
   const area=$('preview');
-  if(area){area.replaceChildren();ov.dirty=true;if(next&&!iso.pins.includes(next.sub))previewTimer=setTimeout(()=>{
+  if(area){area.replaceChildren();ov.dirty=true;if(next&&iso.part&&!narrow()&&!iso.pins.includes(next.sub))previewTimer=setTimeout(()=>{
    if(!area.isConnected||!iso.part||drag)return;
-   const card=sheetCard(next.sub);card.querySelector('button').remove();area.append(card);ov.dirty=true;
+   area.append(sheetCard(next.sub,true));ov.dirty=true;
   },240)}
   if (hit && hoverAt) { tip.textContent = nameOf(hit); tip.style.left = `${hoverAt.x + 14}px`; tip.style.left=Math.min(hoverAt.x+14,W-tip.offsetWidth-5)+'px';tip.style.top = Math.min(hoverAt.y+14,H-tip.offsetHeight-5)+'px'; }
 }
@@ -1860,6 +2165,7 @@ function clickAt(p) {
 const typing = () => /^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement?.tagName) && document.activeElement.type !== 'range';
 addEventListener('keydown', (e) => {
   if($('dialog').open)return;
+  if(install.open){if(e.key==='Escape')closeInstall();return}
   if(e.key==='Escape'&&(!$('looks').hidden||!$('viewMenu').hidden)){
    if(!$('looks').hidden){$('bLook').click();$('bLook').focus()}else $('bViews').click();return;
   }
@@ -1868,6 +2174,9 @@ addEventListener('keydown', (e) => {
   const k = e.key, done = () => e.preventDefault();
   if(!shortcuts&&/^[a-z]$/i.test(k))return;
   if(k==='/'){done();$('bFind').click()}
+  else if(k.toLowerCase()==='l'&&iso.part)$('bTidy').click();
+  else if(k.toLowerCase()==='s'&&iso.part)$('bSheets').click();
+  else if(k.toLowerCase()==='z'&&iso.part)showMe(hud.zoom?null:iso.hot||state.hover?.sub||iso.pins.at(-1)||null);
   else if(/^[1-4]$/.test(k))preset(['iso','front','right','top'][+k-1]);
   else if(k.toLowerCase()==='f'){const hide=!app.classList.contains('fold-insp');fold('top',hide);fold('insp',hide)}
   else if(k.toLowerCase()==='h' && vessel && !iso.part && !e.repeat && !app.classList.contains('is-install')) vesselButton.click();
@@ -1914,7 +2223,9 @@ $('search').oninput = () => renderList();
 
 // ---------- Size, draw, animate (only when something changes) ----------
 function resize() {
+  if(install.open)return;
   W = Math.max(1, stage.clientWidth); H = Math.max(1, stage.clientHeight); dpr = Math.max(1.5,Math.min(2,devicePixelRatio||1));
+  if(iso.part){renderIsobar();renderSheets()}
   U.uDpr.value = dpr;
   if (renderer) {
     renderer.setPixelRatio(dpr); renderer.setSize(W, H, false);
@@ -1930,18 +2241,21 @@ function draw() {
   axes();pickBuffer=null;
   const pt=new V3(0,0,SCALE.floorZ).project(camera);
   U.uFloor.value.set((pt.x+1)*W/2,(pt.y+1)*H/2,SCALE.floorR*ppwNow(),iso.part||state.explode||view.el<5?0:Math.sin(view.el*DEG));
+  drawPasses(camera,rtInk,rtColor,null);
+}
+function drawPasses(cam,ink,color,output){
   // The ink pass: normals, lit state and ids of what is solid; a ghost has no outline.
   for (const m of solids) { const pc = m.userData.piece; m.material = INK; m.visible = shownMesh(m) && pc.visible && !pc.userData.ghost; }
-  renderer.setRenderTarget(rtInk); renderer.setClearColor(0x000000, 0); renderer.clear(); renderer.render(scene, camera);
+  renderer.setRenderTarget(ink); renderer.setClearColor(0x000000, 0); renderer.clear(); renderer.render(scene, cam);
   // The colour pass: the solid parts in their materials, the context as an x-ray ghost without its fasteners.
   for (const m of solids) {
     const pc = m.userData.piece;
     m.visible = shownMesh(m) && pc.visible && !(pc.userData.ghost && FINE.has(m.userData.tone));
     m.material = pc.userData.ghost ? GHOST : m.userData.colorMat;
   }
-  renderer.setRenderTarget(rtColor); renderer.setClearColor(0x000000, 0); renderer.clear(); renderer.render(scene, camera);
+  renderer.setRenderTarget(color); renderer.setClearColor(0x000000, 0); renderer.clear(); renderer.render(scene, cam);
   lastCalls = renderer.info.render.calls; lastTris = renderer.info.render.triangles;
-  renderer.setRenderTarget(null); renderer.render(postScene, postCam);
+  renderer.setRenderTarget(output); renderer.render(postScene, postCam);
 }
 let lastT = now();
 function frame() {
@@ -1959,6 +2273,7 @@ function frame() {
     }
   }
   if (t - linkAt > 0.3) { linkAt = t; writeLink(); }
+  if(install.open){glide=null;if(ov.dirty){ov.dirty=false;hideOverlay()}return}
   if (!renderer || W < 2) return;
   let active = false, moving = false;
   const k = reduce.matches ? 1 : 1 - Math.exp(-dt * 14);
@@ -2000,7 +2315,7 @@ function frame() {
   }
   // The overlay hides the moment anything moves and is laid out again once everything has stopped.
   if (active || moving) { if (ov.shown) hideOverlay(); ov.dirty = true; ov.at = t; }
-  else { if (ov.dirty && t - ov.at > 0.12) layoutOverlay(); describeView(); }
+  else { describeView(); }
   if (active || moving || dirty) {
     dirty = false;
     // Lines inside a part fade as the view zooms out (full from twice the home zoom inward).
@@ -2009,6 +2324,7 @@ function frame() {
     draw();
     hasDrawn = true;
   }
+  if(!active&&!moving&&ov.dirty&&t-ov.at>.12)layoutOverlay();
   if (hoverAt && !drag && !active && hasDrawn) {
     const h = pickAt(hoverAt.x, hoverAt.y);
     setHover(h);
@@ -2016,6 +2332,288 @@ function frame() {
     if (dirty) { dirty = false; placeCamera(); draw(); }
   }
 }
+
+// Install uses only separable interfaces already represented by this drawing.
+// A quantity describes one complete interface, independent of the mesh count.
+const AWAIT = 'Awaiting owner data';
+const KIND_NAME = {fitted:'Drawn component'};
+const SECTIONS = [['fitted','Fitted hardware','Illustrative quantities in this model. Stock and actual installation details await confirmation.']];
+const INST = {
+  RELEASE:{status:'Reference only',rev:'Study R1',date:'2026-12-21',config:'Magnum-PSI study model',
+    statusNote:'The interfaces and hardware are assumed for the drawing. Use these sheets to identify model parts. Installation instructions and confirmed quantities are unavailable in the cited sources.'},
+  GROUPS:[{id:'ports',name:'Diagnostic ports',size:'Radial access'},{id:'target',name:'Target assembly',size:'Sample interface'}],
+  JOINTS:[]
+};
+for(const part of ['ports','target']) {
+  const port=part==='ports';
+  const items=port ? [['12 bolts',12,'Bolts'],['12 nuts',12,'Nuts'],['Window and flange',1],['Gasket',1]]
+                   : [['Test sample',1],['Cooling block',1]];
+  for(const pc of piecesOf.get(part)){
+    const label=pc.userData.label;
+    INST.JOINTS.push({
+      id:port?'port-'+slug(label):'target-holder',group:part,name:port?label+' window':'Sample to holder',
+      size:port?'Window example':'Cooled holder',side:label,show:[part,label],
+      ends:port?['Access tube','Window and flange']:['Test sample','Cooling block'],
+      note:'Assumed interface. Quantities describe only the drawing.',tags:['assumed'],
+      kit:items.map(([sub,qty,title])=>({doc:sheetKey(part,sub),qty,kind:'fitted',title:title||sub})),
+      gaps:port?[['Seal','Seal specification and replacement criteria'],['Fasteners','Thread, grade and torque'],['Acceptance','Leak test and acceptance criteria']]
+        :[['Mount','Sample retention and contact details'],['Cooling','Approved connections and limits']]
+    });
+  }
+}
+const instById = new Map(INST.JOINTS.map((j) => [j.id, j]));
+const instGroup = new Map(INST.GROUPS.map((g) => [g.id, g]));
+const install = { open: false, joint: null, pick: new Set(INST.JOINTS.map((j) => j.id)) };
+const picked = () => INST.JOINTS.filter((j) => install.pick.has(j.id)).map((j) => j.id);
+// Evidence, spelled out: a published source, or how a value was arrived at (a null tag is a derived value).
+const evidenceText = t => tagList(t).map(tagLabel).join(' · ');
+const evidenceChip = t => el('span','ev',evidenceText(t));
+const awaitChip = () => el('span', 'await', AWAIT);
+const specRows = k => DOCS.SUBDOCS[k.doc].rows;
+// The selected joints' kit, one line per section and sheet: which joints need it, how many each, and the total.
+function kitOf(ids) {
+  const lines = new Map();
+  for (const id of ids) {
+    const j = instById.get(id);
+    for (const k of j.kit) {
+      const sect = j.option ? 'option' : k.kind, key = `${sect}|${k.doc}`;
+      if (!lines.has(key)) lines.set(key, { sect, doc: k.doc, kind: k.kind, joints: [], each: new Set(), total: 0 });
+      const L = lines.get(key);
+      L.joints.push(j.id); L.each.add(k.qty); L.total += k.qty;
+    }
+  }
+  return [...lines.values()];
+}
+function instTable(head, rows, cls = []) {
+  const w = el('div', 'tw'), t = el('table'), th = el('thead'), tr = el('tr'), tb = el('tbody');
+  head.forEach((h, i) => { const c = el('th', cls[i] || null, h); c.scope = 'col'; tr.append(c); });
+  th.append(tr);
+  for (const r of rows) {
+    const row = el('tr');
+    r.forEach((v, i) => { const c = el(i === 0 ? 'th' : 'td', cls[i] || null); if (i === 0) c.scope = 'row'; c.append(...(Array.isArray(v) ? v : [v])); row.append(c); });
+    tb.append(row);
+  }
+  t.append(th, tb); w.append(t);
+  return w;
+}
+function sheetHead(title, sub) {
+  const h = el('header', 'is-head'), t = el('div'), h3 = el('h3', null, title);
+  h3.tabIndex = -1;
+  t.append(el('p', 'is-kicker', 'Magnum-PSI · Install reference'), h3);
+  if (sub) t.append(el('p', 'is-sub', sub));
+  const R = INST.RELEASE, dl = el('dl', 'is-block');
+  for (const [k, v] of [['Status', R.status], ['Revision', R.rev], ['Date', R.date], ['Applies to', R.config]]) dl.append(el('dt', null, k), el('dd', k === 'Status' ? 'is-status' : null, v));
+  h.append(t, dl);
+  return h;
+}
+function sheetFoot(tags) {
+  const f = el('footer', 'is-foot'), ids = [...new Set(tags)].filter((t) => srcById.has(t)).sort((a, b) => +a.slice(1) - +b.slice(1));
+  const p = el('p'); p.append(el('b', null, `${INST.RELEASE.status}. `), INST.RELEASE.statusNote);
+  f.append(p);
+  if (ids.length) {
+    const ul = el('ul');
+    for (const id of ids) { const s = srcById.get(id); ul.append(el('li', null, `${id}: ${s.title}${s.who ? ` (${s.who})` : ''}${s.url ? `, ${s.url}` : ''}`)); }
+    f.append(el('p', null, 'Sources'), ul);
+  }
+  return f;
+}
+const button = (label, fn, title) => { const b = el('button', null, label); b.type = 'button'; if (title) b.title = title; b.addEventListener('click', fn); return b; };
+// One joint's sheet. On screen it has its actions; in the print pack it does not.
+function jointSheet(j, screen) {
+  const g = instGroup.get(j.group), s = el('article', 'is-sheet');
+  s.dataset.joint = j.id;
+  s.append(sheetHead(j.name, `${j.id} · ${g.name} · ${j.size}`));
+  if (screen) {
+    const a = el('div', 'is-acts');
+    a.append(button('← Kit for the selected', () => openJoint(null)), button('Show in the 3D view', () => showJoint(j), 'Leave Install and inspect this joint in the model'));
+    s.append(a);
+  }
+  s.append(el('h4', null, 'The joint'));
+  const dl = el('dl', 'is-facts');
+  const facts = [
+    ['End A', j.ends[0]],
+    ['End B', j.ends[1]],
+    ['Where', j.side],
+    ['Type', j.size+' · Assumed']
+  ];
+  for (const [k, v] of facts) dl.append(el('dt', null, k), el('dd', null, v));
+  s.append(dl);
+  if (j.note) s.append(el('p', 'small', j.note));
+  s.append(el('h4', null, 'Kit for this joint'));
+  s.append(instTable(['Item', 'Kind', 'Drawn qty', 'Unit', 'Confirmed stock'],
+    j.kit.map((k) => [k.title, j.option ? `Option · ${KIND_NAME[k.kind]}` : KIND_NAME[k.kind], String(k.qty), 'pcs', awaitChip()]), [null, null, 'n', null, null]));
+  s.append(el('p', 'small explain', 'Drawn quantity is what the model shows for this one joint. Confirmed stock is for the owner to fill in from the parts actually held.'));
+  s.append(el('h4', null, 'Sizes from the sheets'));
+  const rows = [];
+  for (const k of j.kit) for (const [n, v, t] of specRows(k)) rows.push([k.title, n, v ?? AWAIT, evidenceChip(t)]);
+  s.append(instTable(['Item', 'Property', 'Value', 'Evidence'], rows));
+  s.append(el('h4', null, 'Awaiting owner data'));
+  s.append(el('p', 'small explain', 'A field sheet needs these, and no source gives them. They stay open until the owner supplies them.'));
+  s.append(instTable(['Field', 'What is needed', 'Value'], j.gaps.map(([k, v]) => [k, v, awaitChip()])));
+  s.append(sheetFoot([...j.tags, ...j.kit.flatMap((k) => specRows(k).map((r) => r[2]))]));
+  return s;
+}
+// The kit for the selected joints, by section.
+function kitSheet(ids, screen) {
+  const s = el('article', 'is-sheet');
+  s.dataset.kit = ids.join(',');
+  const all = ids.length === INST.JOINTS.length;
+  s.append(sheetHead(all ? `Kit for all ${ids.length} joints` : `Kit for ${ids.length} of ${INST.JOINTS.length} joints`, ids.length ? (all ? 'Every separable interface in this study' : ids.join(' · ')) : 'No joints selected'));
+  if (!ids.length) { s.append(el('p', null, 'Tick joints in the list to add up their kit.')); return s; }
+  s.append(el('p',null,'Each selected interface contributes its drawn components once. The totals below are derived by adding the illustrative counts for those interfaces.'));
+  const lines = kitOf(ids);
+  for (const [sect, name, what] of SECTIONS) {
+    const mine = lines.filter((L) => L.sect === sect);
+    if (!mine.length) continue;
+    s.append(el('h4', null, name), el('p', 'small', what));
+    s.append(instTable(['Item', 'Each joint', 'Joints', 'Total drawn', 'Unit', 'Confirmed stock'],
+      mine.map((L) => {
+        const k=instById.get(L.joints[0]).kit.find(k=>k.doc===L.doc);
+        const item=[el('span',null,k.title),el('br'),el('span','small','Assumed')];
+        const js=[el('span',null,L.joints.length+' · '),el('span','mono',L.joints.join(', '))];
+        return [item, [...L.each].join(' or '), js, String(L.total), 'pcs', awaitChip()];
+      }), [null, 'n', null, 'n', null, null]));
+  }
+  s.append(el('h4', null, 'Spares'));
+  s.append(awaitChip());
+  if(screen)s.append(el('p','small','Open a joint for its two ends, drawing dimensions and open questions.'));
+  s.append(sheetFoot(ids.flatMap((id) => instById.get(id).tags)));
+  return s;
+}
+
+// The CSV: one line per joint and kit item, one per owner-data gap, then the kit totals. Unknowns stay in it as
+// "Awaiting owner data", and each value keeps its unit and its evidence.
+function csvOf(ids) {
+  const R = INST.RELEASE;
+  const head = ['revision', 'status', 'joint_id', 'joint_name', 'group', 'size', 'end_a', 'end_b', 'line', 'item', 'sheet', 'qty_per_joint', 'qty_total', 'unit', 'confirmed_stock', 'spec', 'evidence', 'note'];
+  const rows = [head];
+  for (const id of ids) {
+    const j = instById.get(id), base = [R.rev, R.status, j.id, j.name, instGroup.get(j.group).name, j.size, j.ends[0], j.ends[1]];
+    for (const k of j.kit) {
+      const sr = specRows(k);
+      rows.push([...base, j.option ? `option, ${KIND_NAME[k.kind].toLowerCase()}` : KIND_NAME[k.kind].toLowerCase(), k.title, k.doc, k.qty, '', 'pcs', AWAIT,
+        sr.map(([n, v]) => `${n} · ${v ?? AWAIT}`).join('; '), sr.map(([n, , t]) => `${n} · ${evidenceText(t)}`).join('; '), j.note || '']);
+    }
+    for (const [k, v] of j.gaps) rows.push([...base, 'owner data', k, '', '', '', '', AWAIT, v, '', '']);
+  }
+  for (const L of kitOf(ids)) {
+    rows.push([R.rev, R.status, '', `Kit total, ${L.joints.length} joint${L.joints.length === 1 ? '' : 's'}`, '', '', '', '', `kit total, ${SECTIONS.find((x) => x[0] === L.sect)[1].toLowerCase()}`,
+      instById.get(L.joints[0]).kit.find(k=>k.doc===L.doc).title,L.doc,[...L.each].join(' or '),L.total,'pcs',AWAIT,'','Derived from assumed quantities',L.joints.join(' ')]);
+  }
+  rows.push([R.rev, R.status, '', 'Spares', '', '', '', '', 'spares', 'Spares', '', '', '', '', AWAIT, 'Spares are unspecified in the study.', '', '']);
+  const cell = (v) => { const t = String(v ?? ''); return /[",\r\n]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t; };
+  return rows.map((r) => r.map(cell).join(',')).join('\r\n') + '\r\n';
+}
+function downloadCsv() {
+  const ids = picked();
+  if (!ids.length) { announce('Select at least one joint first.'); return; }
+  const a = el('a');
+  a.href = URL.createObjectURL(new Blob(['﻿', csvOf(ids)], { type: 'text/csv;charset=utf-8' }));
+  a.download = `magnum-psi-install-${slug(INST.RELEASE.rev)}.csv`;
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  announce(`Downloaded the CSV for ${ids.length} joint${ids.length === 1 ? '' : 's'}.`);
+}
+// The print pack: the kit, then a sheet per selected joint, each from a new page.
+function buildPack() {
+  const ids = picked();
+  $('instPack').replaceChildren(kitSheet(ids, false), ...ids.map((id) => jointSheet(instById.get(id), false)));
+}
+
+function renderIndex() {
+  const box = $('instList');
+  box.replaceChildren();
+  for (const g of INST.GROUPS) {
+    const fs = el('fieldset', 'inst-grp'), lg = el('legend', null, g.name), ul = el('ul');
+    lg.append(el('small', null, g.size));
+    for (const j of INST.JOINTS.filter((x) => x.group === g.id)) {
+      const li = el('li'), cb = el('input'), b = el('button', 'inst-j');
+      cb.type = 'checkbox';
+      cb.dataset.joint = j.id;
+      cb.setAttribute('aria-label', `Add ${j.name} to the kit`);
+      cb.addEventListener('change', () => { if (cb.checked) install.pick.add(j.id); else install.pick.delete(j.id); syncIndex(); if (!install.joint) renderInstallDoc(); });
+      b.type = 'button';
+      b.dataset.joint = j.id;
+      b.append(el('span', 'nm', j.name), el('span', 'id', `${j.id} · ${j.size}`));
+      b.addEventListener('click', () => openJoint(j.id));
+      li.append(cb, b);
+      ul.append(li);
+    }
+    fs.append(lg, ul);
+    box.append(fs);
+  }
+}
+function syncIndex() {
+  for (const cb of $('instList').querySelectorAll('input')) cb.checked = install.pick.has(cb.dataset.joint);
+  for (const b of $('instList').querySelectorAll('.inst-j')) { if (b.dataset.joint === install.joint) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); }
+  if (install.joint) $('instKit').removeAttribute('aria-current'); else $('instKit').setAttribute('aria-current', 'true');
+  $('instCount').textContent = `${install.pick.size} of ${INST.JOINTS.length} selected`;
+}
+function renderInstallDoc() {
+  const doc = $('instDoc'), j = instById.get(install.joint);
+  doc.replaceChildren(j ? jointSheet(j, true) : kitSheet(picked(), true));
+  doc.scrollTop = 0;
+}
+function renderInstall() {
+  const R = INST.RELEASE;
+  $('instMeta').textContent = `${INST.JOINTS.length} illustrative joints · ${R.config} · ${R.rev}, ${R.date}`;
+  $('instStatus').textContent = R.status;
+  $('instNote').textContent = R.statusNote;
+  renderIndex();
+  syncIndex();
+  renderInstallDoc();
+}
+function openInstall(joint = null, pick = null) {
+  fold('top',false);
+  if (iso.part) endInspect();
+  if (state.select) select(null);
+  if (pick != null) install.pick = new Set(pick.filter((id) => instById.has(id)));
+  install.joint = instById.has(joint) ? joint : null;
+  if (!install.open) {
+    install.open = true;
+    document.documentElement.classList.add('inst-open');
+    document.querySelector('.app').classList.add('installing');
+    $('install').hidden = false;
+    $('tsExplore').removeAttribute('aria-current');
+    $('tsInstall').setAttribute('aria-current', 'page');
+  }
+  renderInstall();
+  $('instTitle').focus({ preventScroll: true });
+  announce(install.joint ? `Install sheet: ${instById.get(install.joint).name}.` : 'Install reference.');
+}
+function closeInstall() {
+  if (!install.open) return;
+  install.open = false;
+  document.documentElement.classList.remove('inst-open');
+  document.querySelector('.app').classList.remove('installing');
+  $('install').hidden = true;
+  $('tsInstall').removeAttribute('aria-current');
+  $('tsExplore').setAttribute('aria-current', 'page');
+  resize(); dirty = true;
+}
+function openJoint(id) {
+  install.joint = instById.has(id) ? id : null;
+  syncIndex();
+  renderInstallDoc();
+  $('instDoc').querySelector('h3')?.focus({ preventScroll: true });
+  if (innerWidth<=960) $('instDoc').scrollIntoView({block:'start'});
+}
+function showJoint(j) {
+  closeInstall();
+  const [part, label] = j.show;
+  const pc = (piecesOf.get(part) || []).find((x) => x.userData.label === label) || null;
+  resize(); inspect(part,pc); setApart(true);
+  $('bDone')?.focus({ preventScroll: true });
+}
+$('tsInstall').addEventListener('click', () => { if (!install.open) openInstall(install.joint); else $('instTitle').focus(); });
+$('instKit').addEventListener('click', () => openJoint(null));
+$('instAll').addEventListener('click', () => { install.pick = new Set(INST.JOINTS.map((j) => j.id)); syncIndex(); if (!install.joint) renderInstallDoc(); });
+$('instNone').addEventListener('click', () => { install.pick.clear(); syncIndex(); if (!install.joint) renderInstallDoc(); });
+$('instCsv').addEventListener('click', downloadCsv);
+$('instPrint').addEventListener('click', () => { buildPack(); window.print(); });
+window.addEventListener('beforeprint', () => { if (install.open) buildPack(); });
+
+// ---------- Voice control + AI assistant ----------
 
 // ---------- Start ----------
 setTheme(activeTheme);
@@ -2029,8 +2627,9 @@ requestAnimationFrame(frame);
 const toClient = (p) => { const r = canvas.getBoundingClientRect(), q = p.clone().project(camera); return [r.left + ((q.x + 1) / 2) * r.width, r.top + ((1 - q.y) / 2) * r.height]; };
 window.__app = {
   // Still: nothing glides or moves, the overlay is laid out and the address says what is on screen.
-  ready: () => hasDrawn, still: () => !glide && !ov.dirty && location.hash === linkOf(), state, iso, view, goal, home, docs: DOCS, pieces, piecesOf,
+  ready: () => hasDrawn||install.open, still: () => !glide && !ov.dirty && location.hash === linkOf(), state, iso, view, goal, home, docs: DOCS, pieces, piecesOf,
   select, inspect, endInspect, setFocus, stepPiece, setExplode, setSpread, setApart, setStep, stepBy, setGhost, keep, unkeep, back, setTheme, homeView,
+  install,openInstall,closeInstall,openJoint,kitOf,csvOf,buildPack,showMe,
   vesselIds: vessel ? vessel.parts.map(p => p.id) : [],
   linkOf, applyLink, boxOfPart, insets, toVerify, shipped: SHIPPED, sheetKey, phone: () => phone.matches,
   // Where a part (or one piece) is on the page, as client px: [x, y] of its box's centre, for clicks in scenarios.

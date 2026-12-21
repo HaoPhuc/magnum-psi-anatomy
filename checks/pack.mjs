@@ -9,6 +9,7 @@ const outName = process.argv[2] || 'Magnum-PSI.html';
 const read = (file) => readFileSync(resolve(root, file), 'utf8');
 
 const page = read('index.html')
+  .replace('href="docs/user-guide.pdf"', () => 'href="data:application/pdf;base64,' + readFileSync(resolve(root,'docs/user-guide.pdf')).toString('base64') + '"')
   .replace(/<link rel="stylesheet" href="([^"]+)">/g, (m, file) => {
     if (/^(https?:)?\/\//.test(file)) return m;
     return `<style>\n${read(file)}\n</style>`;

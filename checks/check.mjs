@@ -20,6 +20,7 @@
 //       { "move": [x, y] }, { "click": [x, y] }, { "dblclick": [x, y] }, { "rclick": [x, y] },
 //       { "click": "__app.screenPointOf('coils')" },        // a string is a page expression that returns [x, y]
 //       { "wheel": [x, y, dy] }, { "drag": [x1, y1, x2, y2] }, { "tap": [x, y] },
+//       { "touchStart": [x, y] }, { "wait": 600 }, { "touchEnd": true },
 //       { "shot": "name", "clip": { "x": 0, "y": 0, "width": 400, "height": 300 } },
 //       { "media": "print" }, { "pdf": "name", "paper": "A4", "pages": [1, 30] } ] }
 //
@@ -215,6 +216,11 @@ async function run(s) {
         await mouse('mouseReleased', x2, y2, { button: 'left', clickCount: 1 });
         await sleep(120);
       }
+      if (st.touchStart) {
+        const [x,y] = st.touchStart;
+        await tab('Input.dispatchTouchEvent', { type:'touchStart', touchPoints:[{x,y}] });
+      }
+      if (st.touchEnd) await tab('Input.dispatchTouchEvent', { type:'touchEnd', touchPoints:[] });
       if (st.tap) {
         const [x, y] = st.tap;
         await tab('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] });

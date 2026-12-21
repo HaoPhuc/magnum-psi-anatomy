@@ -1,0 +1,139 @@
+{
+  "entry": "Magnum-PSI.html",
+  "localFile": true,
+  "ready": "window.__app?.ready()",
+  "scenarios": [
+    {
+      "name": "study-install",
+      "w": 1440,
+      "h": 900,
+      "reduced": true,
+      "steps": [
+        {
+          "jsFile": "study-helpers.js"
+        },
+        {
+          "js": "const {A,by,click,settle}=window.studyTest;\nawait settle();return (by('tsDocs').href.startsWith('data:application/pdf;base64,JVBERi0')?'PASS ':'FAIL ')+\"embedded offline PDF guide\""
+        },
+        {
+          "js": "const {by}=window.studyTest;\nconst rect=id=>by(id).getBoundingClientRect();\nconst near=(x,y)=>Math.abs(x-y)<=2;\nreturn (near(rect('strip').height,64)&&near(rect('inspPanel').left,1040)&&near(rect('statbar').height,42)?'PASS ':'FAIL ')+'1440px Study layout matches the 64px header, 400px inspector and 42px status bar';"
+        },
+        {
+          "js": "const {A,by,click,settle}=window.studyTest;\nA.inspect('ports',A.piecesOf.get('ports')[3]);A.setApart(true);A.setStep(2);A.keep('12 bolts');await settle();return (by('sheetList').children.length===1&&A.pickAt(+by('leader').getAttribute('x2'),+by('leader').getAttribute('y2'))?.sub==='12 bolts'?'PASS ':'FAIL ')+\"sheet links to a visible bolt\""
+        },
+        {
+          "shot": "kept"
+        },
+        {
+          "drag": [
+            816,
+            330,
+            480,
+            425
+          ]
+        },
+        {
+          "js": "const {A,by,click,settle}=window.studyTest;\nawait settle();return (!!document.querySelector('#hud .screen.float')&&!by('bTidy').hidden?'PASS ':'FAIL ')+\"drag detaches a card\""
+        },
+        {
+          "shot": "detached"
+        },
+        {
+          "js": "const {A,by,click,settle}=window.studyTest;\nclick('bTidy');A.showMe('12 bolts');await settle();return (!document.querySelector('#hud .screen.float')&&A.linkOf().includes('show=12-bolts')?'PASS ':'FAIL ')+\"tidy restores column and Show me is shareable\""
+        },
+        {
+          "js": "const {A,by,click,settle}=window.studyTest;\nA.back();click('bDone');click('tsInstall');await settle();return (A.install.open&&A.install.pick.size===17?'PASS ':'FAIL ')+\"Install opens with all examples\""
+        },
+        {
+          "shot": "all-kits"
+        },
+        {
+          "js": "const {A,by,click,settle}=window.studyTest;\nclick('instNone');by('instList').querySelector('input').click();by('instList').querySelector('button').click();await settle();return (A.install.pick.size===1&&by('instDoc').textContent.includes('Awaiting owner data')?'PASS ':'FAIL ')+\"single illustrative joint\""
+        },
+        {
+          "shot": "one-joint"
+        },
+        {
+          "pdf": "one-joint",
+          "pages": [
+            2,
+            3
+          ]
+        },
+        {
+          "js": "const {A,by,click,settle}=window.studyTest;\nby('instDoc').querySelector('.is-acts button:last-child').click();await settle();return (A.iso.focus===A.piecesOf.get('ports')[0]&&A.iso.apart?'PASS ':'FAIL ')+\"3D view opens at the same port\""
+        },
+        {
+          "js": "const {A,by,click,settle}=window.studyTest;\nclick('tsExplore');click('bSettings');by('inspBody').querySelector('.actions button:last-child').click();await settle();return (getComputedStyle(document.documentElement).getPropertyValue('--ui-scale').trim()==='2'?'PASS ':'FAIL ')+\"2x text setting\""
+        },
+        {
+          "shot": "larger"
+        },
+        {
+          "js": "const {A,by,click,settle}=window.studyTest;\nby('inspBody').querySelector('.actions button').click();click('tRun');await settle();return (document.querySelectorAll('.machine-run > li').length===4?'PASS ':'FAIL ')+\"four illustrated stages\""
+        },
+        {
+          "shot": "run"
+        }
+      ]
+    },
+    {
+      "name": "mobile-inspection",
+      "w": 390,
+      "h": 844,
+      "dpr": 2,
+      "mobile": true,
+      "reduced": true,
+      "steps": [
+        {
+          "jsFile": "study-helpers.js"
+        },
+        {
+          "js": "const {A,by,settle}=window.studyTest;await settle();const r=by('stage').getBoundingClientRect();return (Math.abs(r.top-98)<3&&Math.abs(r.bottom-579)<4&&!!A.pickAt(194,332)?'PASS':'FAIL')+' phone diagram matches the reference and the centre is pickable '+[r.top,r.bottom];"
+        },
+        {
+          "touchStart": [
+            194,
+            332
+          ]
+        },
+        {
+          "wait": 780
+        },
+        {
+          "js": "const {A,by,click,settle}=window.studyTest;\nawait settle();return (!by('loupe').hidden&&by('loupe').querySelector('canvas').getContext('2d').getImageData(132,132,1,1).data[3]>0?'PASS ':'FAIL ')+\"hold opens a rendered loupe\""
+        },
+        {
+          "shot": "loupe"
+        },
+        {
+          "touchEnd": true
+        },
+        {
+          "js": "const {A,by,click,settle}=window.studyTest;\nA.inspect('ports',A.piecesOf.get('ports')[3]);click('bMore');await settle();return (!by('isoMore').hidden&&by('bApart').getBoundingClientRect().width>0?'PASS ':'FAIL ')+\"More menu contains Take apart\""
+        },
+        {
+          "shot": "more"
+        },
+        {
+          "js": "const {A,by,click,settle}=window.studyTest;\nclick('bApart');A.setStep(2);A.keep('12 bolts');A.keep('12 nuts');await settle();return (by('sheets').classList.contains('dock')&&by('sheetList').children.length===1?'PASS ':'FAIL ')+\"kept sheets use one drawer\""
+        },
+        {
+          "shot": "drawer"
+        },
+        {
+          "js": "const {A,by,click,settle}=window.studyTest;\nclick('bCardPrev');click('bSheetUp');await settle();return (by('sheetList').firstElementChild.dataset.sub==='12 bolts'&&by('bSheetUp').getAttribute('aria-expanded')==='true'?'PASS ':'FAIL ')+\"drawer expands and cycles\""
+        },
+        {
+          "shot": "expanded"
+        },
+        {
+          "js": "const {A,by,click,settle}=window.studyTest;\nclick('bCloseAll');click('bDone');click('tsInstall');await settle();return (by('install').offsetWidth<=innerWidth?'PASS ':'FAIL ')+\"phone install fits\""
+        },
+        {
+          "shot": "phone-install"
+        }
+      ]
+    }
+  ]
+}

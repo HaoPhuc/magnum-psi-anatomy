@@ -88,10 +88,10 @@ const ln = document.getElementById('leader');
 ok(ln.getAttribute('visibility') === 'visible', 'a kept sheet gets one leader line once the view is still');
 const end = [+ln.getAttribute('x2'), +ln.getAttribute('y2')], hit = A.pickAt(end[0], end[1]);
 ok(hit && hit.sub === '12 bolts', `the leader ends on the sub-part itself (${hit ? hit.sub : 'nothing'})`);
-// The record's title and the kept sheet's header are both in view after the panel scrolled to the sheet.
+// The record stays in the inspector. A kept sheet sits beside the part on the stage.
 const pr = document.getElementById('inspBody').getBoundingClientRect(), vis = { left: pr.left, right: pr.right, top: Math.max(pr.top, 0), bottom: Math.min(pr.bottom, innerHeight) };
 const h2 = document.querySelector('#record h2').getBoundingClientRect(), sh = document.querySelector('.sheet header').getBoundingClientRect();
-ok(inside(h2, vis, 1) && inside(sh, vis, 1) && sh.top >= h2.bottom, `the title ${fmt(h2)} and the sheet's header ${fmt(sh)} are in view, not under each other`);
+ok(inside(h2, vis, 1) && inside(sh, document.querySelector('canvas').getBoundingClientRect(), 1) && sh.right <= pr.left, `the title ${fmt(h2)} and the sheet's header ${fmt(sh)} are in view, not under each other`);
 // Sheets come from SUBMAP; '*|Gasket' serves any part with a gasket.
 ok(A.sheetKey('ports', 'Gasket') === 'gasket' && !!A.sheetKey('ports', '12 nuts'), 'sub-parts find their sheets through SUBMAP');
 const rec = document.getElementById('record').textContent;
@@ -122,4 +122,8 @@ ok(document.getElementById('looks').hidden && document.activeElement===cube,'Esc
 A.applyLink(location.hash.replace(/theme=\w+/, 'theme=drawing')); await settle();
 ok(document.documentElement.dataset.theme==='lab','legacy drawing links restore Colour');
 ok(localStorage.getItem('anatomy-theme') === 'lab', 'the selected theme is remembered');
+const docked=A.screenRectOf('ports');
+ok(inside(docked,freeRect(),2),'the isolated window fits beside the kept sheet '+fmt(docked));
+document.getElementById('bSheets').click();await settle();
+ok(A.iso.pins.includes('12 bolts')&&document.getElementById('hud').hidden,'Sheets releases the drawing space without dropping the pin');
 return out;
