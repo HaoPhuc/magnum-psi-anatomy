@@ -1961,26 +1961,26 @@ function renderIsobar(){
 const ov = { dirty: true, at: 0, shown: false };
 function hideOverlay() { $('leader').setAttribute('visibility', 'hidden'); $('leaderEnd').setAttribute('visibility', 'hidden'); ov.shown = false; }
 // A point on the sub-part's surface nearest the sheet (a ring's middle is empty space; a bolt ring ends on one bolt).
-function subPoint(sub,toX,toY){
+function subPoint(sub){
   const r=canvas.getBoundingClientRect(),ins=insets();
   if(!renderer)return null;
-  const jump=iso.part?2:5;
-  for(let x=W-ins.r-3;x>1;x-=jump)for(let y=ins.t+1;y<H-ins.b;y+=jump){
+  for(let x=W-ins.r-3;x>1;x-=2)for(let y=ins.t+1;y<H-ins.b;y+=2){
     const m=pixel(x,y);
-    if(!m||m.userData.part!==(iso.part||state.select)||(iso.part&&m.userData.sub!==sub))continue;
+    if(!m||m.userData.part!==iso.part||m.userData.sub!==sub)continue;
     if(pixel(x-1,y)===m&&pixel(x,y+1)===m)return{x:r.left+x,y:r.top+y};
   }
   return null;
 }
 function layoutOverlay() {
   ov.dirty=false;
+  if(!iso.part||narrow()){hideOverlay();return}
   const cards=[...$('hud').querySelectorAll('.sheet')];
-  const card=iso.part?cards.find(c=>c.dataset.sub===iso.hot)||cards[0]:state.select?$('gSelected'):null;
-  if(!card||narrow()||!card.offsetWidth){hideOverlay();return}
+  const card=cards.find(c=>c.dataset.sub===iso.hot)||cards[0];
+  if(!card?.offsetWidth){hideOverlay();return}
   const cr=card.getBoundingClientRect(),r=stage.getBoundingClientRect();
   if(cr.top<r.top||cr.top>r.bottom-15){hideOverlay();return}
-  const sx=iso.part?cr.left:cr.right-12,sy=iso.part?cr.top+14:cr.bottom;
-  const p=subPoint(card.dataset.sub,sx,sy);
+  const sx=cr.left,sy=cr.top+14;
+  const p=subPoint(card.dataset.sub);
   if(!p){hideOverlay();return}
   const l = $('leader'), e = $('leaderEnd');
   l.setAttribute('x1', sx); l.setAttribute('y1', sy); l.setAttribute('x2', p.x); l.setAttribute('y2', p.y); e.setAttribute('cx', p.x); e.setAttribute('cy', p.y);

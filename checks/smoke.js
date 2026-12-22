@@ -50,6 +50,10 @@ if (hoverSample) {
 }
 
 // Select writes the record and the address.
+A.select('vessel'); await settle();
+ok(!document.getElementById('gSelected').hidden &&
+   ['leader','leaderEnd'].every(id=>document.getElementById(id).getAttribute('visibility')==='hidden'),
+   'selecting Vacuum chambers shows its label without a line or endpoint');
 A.select('coils'); await settle();
 ok(document.querySelector('#record h2')?.textContent.includes(D.PARTS.find((p) => p.id === 'coils').name), 'select shows the part record');
 ok(/select=coils/.test(location.hash), `select is in the address (${location.hash})`);
