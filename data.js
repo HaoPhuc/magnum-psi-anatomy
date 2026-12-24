@@ -5,9 +5,10 @@
   ['Magnet','A 2.5 T, 1.25 m free bore superconducting magnet for the Magnum-PSI linear plasma generator','Van Eck et al. · DIFFER','https://www.differ.nl/sites/default/files/attachments/biblio/2018_67679.pdf#page=2','2018','Figures 1 and 3, tables I and III. Rounded winding layout, turns, cryostat envelope and ports.'],
   ['Experiment','High-fluence and high-flux performance characteristics of the superconducting Magnum-PSI linear plasma facility','Van Eck et al. · DIFFER','https://www.differ.nl/sites/default/files/attachments/biblio/2019_69439.pdf#page=3','2019','Figure 1 and experimental description. Pumping, skimmers, hydrogen exposure, diagnostic positions and holders.'],
   ['Layout','Magnum-PSI overview drawing','DIFFER','https://www.differ.nl/sites/default/files/images/research/ffi/MAGNUM18m.jpg','Undated','Facility footprint and relative positions. The outer runs are shortened here.'],
-  ['Plasma image','Annual report, figure 2.12','DIFFER','https://www.differ.nl/sites/default/files/documents/about/AP/DIFFER%20annual%20report%202011.pdf#page=39','2011','Earlier hydrogen plasma photograph. Visual reference only, from before the superconducting upgrade.']
+  ['Plasma image','Annual report, figure 2.12','DIFFER','https://www.differ.nl/sites/default/files/documents/about/AP/DIFFER%20annual%20report%202011.pdf#page=39','2011','Earlier hydrogen plasma photograph. Visual reference only, from before the superconducting upgrade.'],
+  ['Lawson data','Continuing progress toward fusion energy breakeven and gain as measured against the Lawson criteria','Wurzel and Hsu','https://arxiv.org/abs/2505.03834','2025','Table II. Temperatures and triple products of the comparison machines. Magnum-PSI is not in it.']
  ];
- const SOURCES=sources.map(([short,title,who,url,date,gives],i)=>({id:'S'+(i+1),short,title,who,url,date,gives,accessed:'2026-12-21'}));
+ const SOURCES=sources.map(([short,title,who,url,date,gives],i)=>({id:'S'+(i+1),short,title,who,url,date,gives,accessed:i===5?'2026-12-22':'2026-12-21'}));
  const GROUPS=[{id:'beam',name:'Plasma path'},{id:'field',name:'Magnet system'},{id:'vac',name:'Vacuum and support'}];
  const PARTS=[],SUBMAP={},SUBDOCS={};
  const a='assumed',u='awaiting',f='S1',m='S2',e='S3',l='S4';
@@ -108,5 +109,16 @@
  };
  const GLOSSARY=[['Skimmer','A partition with an opening for the plasma beam.'],['Solenoid','A coil that produces a magnetic field along its axis.'],['Cryostat','An insulated enclosure for equipment at very low temperature.'],['Flange','A rim with a mating face for a joint.'],['TEAC','Target exchange and analysis chamber.'],['Plasma','Gas containing mobile electrons and ions.'],['NbTi','Niobium–titanium superconductor.'],['Bore','A clear passage through a component.']].map(([term,def])=>({id:term.toLowerCase(),term,def,match:new RegExp('\\b'+term+'s?\\b','i')}));
  const NOT_DRAWN=[['Helium vessel, radiation shield and internal services','Omitted to expose the winding packs.',m],['Remote pumps, plant piping, full rail runs and ion beam line','The view concentrates on the experimental axis.',l],['Diagnostic instruments and alternative holders','Their arrangement depends on the experiment.',e],['Arc internals and target clamps','Detailed drawings are unavailable for this configuration.',a]];
- root.MACHINE_DOCS={SOURCES,GROUPS,PARTS,JOINS,ORDER,SUBMAP,SUBDOCS,GLOSSARY,NOT_DRAWN,VESSEL_VIEW:{label:'Outer vessel',parts:['cryostat']}};
+ const LAWSON={
+  lead:'A power plant needs hot, dense plasma that keeps its heat. The chart combines the three in one number, the triple product.',
+  none:['Magnum-PSI has no point here. It sends a plasma beam onto test materials and does not try to hold heat in a plasma. We found no published triple product for it.',['S1','S6']],
+  t:[1,100],n:[1e18,1e23],
+  curve:{name:'Ignition line, D-T',label:['D-T ignition',20,2.2e22],what:'Our own calculation. Lowest at 3.0 × 10²¹ near 14 keV',tag:'derived',points:[[4.6,3.64e22],[5,1.64e22],[6,7.55e21],[7,5.26e21],[8,4.24e21],[10,3.35e21],[12,3.04e21],[14,2.95e21],[17,3.04e21],[20,3.28e21],[25,3.9e21],[30,4.74e21],[40,7.03e21],[50,1.02e22],[70,1.94e22],[100,4.22e22]]},
+  points:[
+   {name:'W7-X',what:'2017, stellarator',t:3.5,n:6.2e19,tag:'S6',kind:'ref'},
+   {name:'JET',what:'1991, tokamak',t:18.6,n:6.1e20,tag:'S6',kind:'ref',at:[-9,4,'end']},
+   {name:'TFTR',what:'1995, tokamak',t:43,n:7.9e20,tag:'S6',kind:'ref',at:[0,16,'middle']}],
+  notes:[['Magnum-PSI helps with another part of a power plant: which wall materials survive the plasma that escapes.',['S1']]]
+ };
+ root.MACHINE_DOCS={LAWSON,SOURCES,GROUPS,PARTS,JOINS,ORDER,SUBMAP,SUBDOCS,GLOSSARY,NOT_DRAWN,VESSEL_VIEW:{label:'Outer vessel',parts:['cryostat']}};
 })(globalThis);

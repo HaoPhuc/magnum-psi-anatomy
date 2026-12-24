@@ -12,6 +12,7 @@ Open [index.html](index.html) in a browser with WebGL enabled. The local files i
 - Open **Install** to compare the 16 example windows and the sample holder. Check the interfaces to include in a kit, open any row to see its drawing assumptions, and use **Show in the 3D view** to inspect that piece. The CSV and print pack use the checked rows. Each example window contributes 12 drawn bolts. No stock or torque is inferred.
 - **Take apart** moves sub-parts on their own axes. Use the small arrows beside All to step through the sequence. The example window stays with its carrier.
 - Hover over a sub-part in inspection for a preview. Click it or choose a row under **Made of** to keep its sheet. Drag the title to detach a sheet, resize it at the bottom right and use **Tidy** to return it. Use × to dismiss it.
+- **Lawson** shows where other machines stand on the way to fusion power. Magnum-PSI has no point there, and the page says why.
 - **Documentation** downloads the [two-page PDF guide](docs/user-guide.pdf). **Sources** includes the scope, references, omissions and complete HTML study tables.
 - Choose Colour, Greyscale, Blueprint or Hologram in the cube menu. **Copy link** preserves the active view. Local file links require the same path. Serve this directory on a static host to share web links.
 - On phones, hold a finger still for a 3× magnifier. During inspection tap **…** for secondary controls and the drawer arrow for the kept sheet. Scroll down for the record and tap **Diagram** to return. Optional voice uses the browser speech service, which may process audio remotely. Optional hand input loads MediaPipe on demand and uses the camera. Neither is required.
@@ -40,6 +41,7 @@ Open [index.html](index.html) in a browser with WebGL enabled. The local files i
 | [S3 · Superconducting experiment](https://www.differ.nl/sites/default/files/attachments/biblio/2019_69439.pdf#page=3) | Three differentially pumped chambers, source, beam dump, skimmers and target options |
 | [S4 · Overview drawing](https://www.differ.nl/sites/default/files/images/research/ffi/MAGNUM18m.jpg) | Relative layout of transfer and pump systems |
 | [S5 · Early hydrogen image](https://www.differ.nl/sites/default/files/documents/about/AP/DIFFER%20annual%20report%202011.pdf#page=39) | Historical colour reference only |
+| [S6 · Lawson data](https://arxiv.org/abs/2505.03834) | Table II. Comparison machines on the Lawson chart |
 
 Outer runs are shortened. The pump ducts stop before the remote pumps. Hidden cryogenic layers, full plant services and most diagnostics are omitted. The axial beam glow is illustrative and enlarged for visibility. No discharge is simulated. The data ledger separates published figures from assumed shapes, calculated quantities and missing values. The large-target mass figures in S2 and S3 differ. Neither is taken as a working limit.
 
@@ -56,9 +58,10 @@ Use Node 18 or newer, PowerShell 7 and an installed Chrome, Chromium or Edge. No
 
 ```powershell
 New-Item -ItemType Directory -Force out
-node checks/check-data.mjs data.js --cite-file index.html --release
+node checks/check-data.mjs data.js --cite-file index.html --cite-file data.js --release
 node checks/geometry.mjs
 node checks/check.mjs . checks/smoke.json out/smoke
+node checks/check.mjs . checks/parity.json out/parity
 node checks/gate/matrix.mjs --themes lab,greyscale,blueprint,dark --states "home;cut:A.setMode('cut');inspect:A.inspect('coils');port:A.inspect('ports');apart:A.setApart(true);step:A.setStep(2);sheet:A.keep('12 bolts');reset:A.endInspect(),A.select(null),A.setMode('full')" --links "#part=coils&piece=centre&sheets=winding-pack;#part=ports&piece=target-180&apart=1&step=2&sheets=12-bolts;#hide=cryostat&cut=1&theme=dark" > out/gate.json
 node checks/check.mjs . out/gate.json out/gate
 node checks/pack.mjs
